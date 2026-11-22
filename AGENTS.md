@@ -117,6 +117,7 @@ git merge upstream/master      # 或 rebase
 - Pester 5.9 + PS 5.1 的 `-ParameterFilter` 拿不到绑定参数：`Should -Invoke X -ParameterFilter { $Path -eq '...' }` 与 mock body 里的 `$Path` 都是 `$null`，断言静默失败。改为断言调用次数 + 用 `$script:` 变量标记是否进入 mock
 - 空目录用管道喂 `Remove-Item` 会参数绑定失败（`missing path operand`）→ 改 `| ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }`
 - git 原生命令写 stderr，在 `$ErrorActionPreference='Stop'` 下会抛 `NativeCommandError`：`git describe --tags --abbrev=0` 在无 tag 时 `2>$null` 挡不住，测试的 skip 分支永远走不到。要在子作用域 `& { $ErrorActionPreference='SilentlyContinue'; ... }` 里调用，用 `$LASTEXITCODE` 判断是否 skip
+- **CI 必须 `fetch-depth: 0`**：`actions/checkout` 默认浅克隆不带 tag，`git describe` 必然失败，版本号检查会被静默 skip（job 仍是 success，看不出来）。本地验证：浅克隆 8 passed / 1 skipped，完整仓库 9 passed / 0 skipped
 - `Tests/XamlContracts.Tests.ps1` 只扫代码里写死的目录（`Scripts/GUI`，2026-11-21 起加 `Scripts/Defender`）：把 GUI 代码移出这两个目录，FindName 契约会**静默失效**，必须同步加扫描路径
 - `$receiverSchemas` 是哈希表：`Window` 与 `window` 是同一个键，写两个会直接解析失败（`哈希文本中不允许包含重复的键`）
 - `-VerifyDefenderRemoval` 的退出码只能在 `-File` 直跑时取：用 `*>&1 | Out-File` 包一层再读 `$LASTEXITCODE` 得到的是 0，别拿它判验收
