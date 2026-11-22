@@ -20,6 +20,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Shallow clones carry no tags, so git describe --tags --abbrev=0 always
+          # fails there and the release-version test would silently skip instead of
+          # checking anything. A full history is a few seconds on this repository.
+          fetch-depth: 0
 
       - name: Run tests
         shell: powershell
