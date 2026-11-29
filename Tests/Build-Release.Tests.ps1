@@ -21,11 +21,20 @@ Describe 'Release packaging' {
             foreach ($file in Get-ChildItem -LiteralPath (Join-Path $repositoryRoot $directory) -File -Recurse) {
                 $relativePath = $file.FullName.Substring($repositoryRoot.Length + 1)
                 if ($relativePath -eq 'Config\LastUsedSettings.json') { continue }
+                $languageFolder = if ($relativePath -match '^Config[\\/]Languages[\\/]([^\\/]+)[\\/]') { $Matches[1] }
+                if ($languageFolder -and $languageFolder -notin @('en-US', 'zh-CN')) { continue }
                 $packagedFile = Join-Path $packagePath $relativePath
                 Test-Path -LiteralPath $packagedFile | Should -BeTrue -Because $relativePath
                 (Get-FileHash -LiteralPath $packagedFile).Hash | Should -Be (Get-FileHash -LiteralPath $file.FullName).Hash
             }
         }
+    }
+
+    It 'ships only the supported languages and keeps every other locale in the source tree' {
+        $packagedLocales = @(Get-ChildItem -LiteralPath (Join-Path $packagePath 'Config/Languages') -Directory).Name | Sort-Object
+        $packagedLocales | Should -Be @('en-US', 'zh-CN')
+        $sourceLocales = @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'Config/Languages') -Directory)
+        $sourceLocales.Count | Should -BeGreaterThan 2 -Because 'the repository keeps every upstream locale for conflict-free merges'
     }
 
     It 'excludes development files and existing user data' {
@@ -51,15 +60,19 @@ Describe 'Release packaging' {
         foreach ($path in 'extra.txt', 'NewRuntime/data.txt', 'Scripts/NewHelper.ps1', 'Tests/test.txt', '.git/config', '.github/workflow.yml', '.gitignore', 'Logs/log.txt', 'Backups/backup.json', 'Scripts/Build-Release.ps1', 'Scripts/Run-Tests.ps1', 'LastUsedSettings.json', 'Config/LastUsedSettings.json') {
             Set-Content -LiteralPath (Join-Path $source $path) -Value 'fixture'
         }
+        foreach ($folder in 'en-US', 'zh-CN', 'pl-PL') {
+            New-Item -ItemType Directory -Path (Join-Path $source "Config/Languages/$folder") -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $source "Config/Languages/$folder/Apps.json") -Value '{}'
+        }
         $output = Join-Path $source 'output'
         & $buildScript -SourcePath $source -Version $version -OutputDirectory $output
         $extracted = Join-Path $TestDrive 'fixture-extracted'
         Expand-Archive -LiteralPath (Join-Path $output 'Win11Debloat.zip') -DestinationPath $extracted
         $root = Join-Path $extracted "Win11Debloat-$version"
-        foreach ($path in 'extra.txt', 'NewRuntime/data.txt', 'Scripts/NewHelper.ps1', 'Scripts/Get.ps1') {
+        foreach ($path in 'extra.txt', 'NewRuntime/data.txt', 'Scripts/NewHelper.ps1', 'Scripts/Get.ps1', 'Config/Languages/en-US/Apps.json', 'Config/Languages/zh-CN/Apps.json') {
             Test-Path -LiteralPath (Join-Path $root $path) | Should -BeTrue
         }
-        foreach ($path in 'Tests', '.git', '.github', '.gitignore', 'Logs', 'Backups', 'Scripts/Build-Release.ps1', 'Scripts/Run-Tests.ps1', 'LastUsedSettings.json', 'Config/LastUsedSettings.json', 'output') {
+        foreach ($path in 'Tests', '.git', '.github', '.gitignore', 'Logs', 'Backups', 'Scripts/Build-Release.ps1', 'Scripts/Run-Tests.ps1', 'LastUsedSettings.json', 'Config/LastUsedSettings.json', 'output', 'Config/Languages/pl-PL') {
             Test-Path -LiteralPath (Join-Path $root $path) | Should -BeFalse
         }
     }

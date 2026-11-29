@@ -26,11 +26,21 @@ $workPath = Join-Path $outputPath ('staging-' + [guid]::NewGuid().ToString('N'))
 $packageName = "Win11Debloat-$Version"
 $packagePath = Join-Path $workPath $packageName
 $archivePath = Join-Path $outputPath 'Win11Debloat.zip'
+# The repository keeps every upstream locale so that merging upstream never conflicts over
+# translations this fork does not maintain. Only the two shipped languages reach the archive,
+# and the list is discovered rather than hardcoded so a new upstream locale is excluded too.
+$retainedLanguageFolders = @('en-US', 'zh-CN')
 $excludedPaths = @(
     '.git', '.github', '.gitignore', 'Tests', 'Logs', 'Backups',
     'Scripts/Build-Release.ps1', 'Scripts/Run-Tests.ps1',
     'LastUsedSettings.json', 'Config/LastUsedSettings.json'
 )
+$languagesPath = Join-Path $SourcePath 'Config/Languages'
+if (Test-Path -LiteralPath $languagesPath) {
+    $excludedPaths += Get-ChildItem -LiteralPath $languagesPath -Directory |
+        Where-Object { $_.Name -notin $retainedLanguageFolders } |
+        ForEach-Object { "Config/Languages/$($_.Name)" }
+}
 
 # Prune excluded directories before descending, including output staged inside the source tree.
 function Copy-ReleaseDirectory([string]$Path, [string]$RelativePath = '') {

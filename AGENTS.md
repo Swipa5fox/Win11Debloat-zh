@@ -55,7 +55,7 @@ Scripts/
 Config/
   Features.json           12 分类 + 105 个功能项
   Apps.json               162 个预装应用
-  Languages/<locale>/     Chrome / Apps / Categories / Features / Console
+  Languages/<locale>/     Chrome / Apps / Categories / Features / Console（仓库保留上游 13 个语种；打包只带 en-US + zh-CN，见 §10）
 Regfiles/                 246 个 .reg（含 Undo/ 64 个、Sysprep/ 92 个）
 Schemas/                  11 个 XAML
 Tests/                    53 个测试文件
@@ -188,6 +188,7 @@ git merge upstream/master      # 或 rebase
 - PS 5.1 下 `Build-Release.ps1` **必须显式传 `-SourcePath`**，否则 `$PSScriptRoot` 为空
 - `-Version` 只接受 `yyyy.MM.dd`（填上游日期）；我们的 `v0.1.x` 只体现在 tag / Release 标题
 - 资产名必须是 `Win11Debloat.zip` + `SHA256SUMS`，否则一键脚本走「无校验」分支
+- **发行包只含 `en-US` + `zh-CN` 两个语种目录**：`Build-Release.ps1` 扫描 `Config/Languages` 并把其余语种加进排除列表（动态扫描，上游新增语种自动排除）。仓库源码保留全部语种是为了同步上游时无冲突——**不要为了"精简"删源码里的语言目录**，那会让每次 merge 都要重新 `git rm` 几十个文件。控制台中文化本来也只有中英两套，其他语种只能得到「当地界面 + 英文控制台」
 - **Release 标题就是 Feed 条目标题**（`releases.atom` 的 `<title>`），格式固定 `v0.1.x — <一句人话>`
 - Release 必须非 draft、非 prerelease 才进 latest / atom；`Get.ps1` 读的是 `releases/latest`
 - 正文中文，按「测试 / 新增 / 修复 / 文档 / 验证」分块，末尾给测试数字
