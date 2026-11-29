@@ -26,12 +26,12 @@ README 顶部用**三行对比表**（界面语言 / 控制台与日志 / 移除
 
 | 项 | 值 |
 |---|---|
-| 发布版本 | `$script:ReleaseVersion = "v0.1.5.2"` |
+| 发布版本 | `$script:ReleaseVersion = "v0.1.5.3"` |
 | 上游日期版本 | `$script:Version = "2026.10.31"` |
 | 上游基线 commit | `5d88bfe`（2026.10.30 Release） |
 | 测试基线 | **1049 passed / 0 failed**，约 90–120 秒 |
-| 相对上游差异 | 73 文件 / +5558 / −1517 |
-| 历史 | 605 提交，与上游**有共同祖先**，可直接 merge / rebase |
+| 相对上游差异 | 73 文件 / +5568 / −1517 |
+| 历史 | 610 提交，与上游**有共同祖先**，可直接 merge / rebase |
 
 数字会变。**以实跑为准**：`.\Scripts\Run-Tests.ps1`、`git diff --stat 5d88bfe HEAD`。
 
@@ -56,7 +56,7 @@ Config/
   Features.json           12 分类 + 105 个功能项
   Apps.json               162 个预装应用
   Languages/<locale>/     Chrome / Apps / Categories / Features / Console
-Regfiles/                 246 个 .reg（含 Undo/ 64 个、Sysprep/ 90 个）
+Regfiles/                 246 个 .reg（含 Undo/ 64 个、Sysprep/ 92 个）
 Schemas/                  11 个 XAML
 Tests/                    53 个测试文件
 Docs/                     设计参考文档
