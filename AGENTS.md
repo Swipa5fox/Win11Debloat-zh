@@ -26,7 +26,7 @@ README 顶部用**三行对比表**（界面语言 / 控制台与日志 / 移除
 
 | 项 | 值 |
 |---|---|
-| 发布版本 | `$script:ReleaseVersion = "v0.1.5.3"` |
+| 发布版本 | `$script:ReleaseVersion = "v0.1.5.4"` |
 | 上游日期版本 | `$script:Version = "2026.10.31"` |
 | 上游基线 commit | `5d88bfe`（2026.10.30 Release） |
 | 测试基线 | **1050 passed / 0 failed**，约 90–120 秒 |
