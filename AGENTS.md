@@ -123,6 +123,7 @@ git merge upstream/master      # 或 rebase
 - `-VerifyDefenderRemoval` 的退出码只能在 `-File` 直跑时取：用 `*>&1 | Out-File` 包一层再读 `$LASTEXITCODE` 得到的是 0，别拿它判验收
 
 **构建与脚本**
+- **`[CmdletBinding()]` 脚本的 `param()` 默认值里 `$PSScriptRoot` 是空的**：advanced script 在参数绑定阶段求值默认值，此时脚本作用域还没建立，`[string]$P = (Split-Path -Parent $PSScriptRoot)` 会得到 `''`，再抛「无法将参数绑定到参数 Path，因为该参数为空字符串」。普通脚本（无 `[CmdletBinding()]`）不受影响，所以同为 `-File` 直跑，能不能复现取决于有没有 `[CmdletBinding()]`。修法：param 里只声明 `[string]$SourcePath`，在 `$ErrorActionPreference` 之后用 `if ([string]::IsNullOrWhiteSpace($SourcePath)) { $SourcePath = Split-Path -Parent $PSScriptRoot }` 补。`Set-ReleaseVersion.ps1` 与 `Build-Release.ps1` 都踩过，两处回归用例见 `Tests/*.Tests.ps1` 的 `resolves the source tree from its own location`
 - PowerShell 里 `Remove-Item -Recurse` 会被 safe-delete 钩子拦成 fail-closed（`SAFE_DELETE_FAIL_CLOSED ... trash-failed`），且报错后同一 `-Command` 的后续语句仍会执行，极易判错因果。构建前用 bash `rm -rf` + `mkdir` 备空目录；`Build-Release.ps1` 见同名文件就 `throw`，重跑必须换目录
 - `git push | tail; echo $?` 取的是 tail 的退出码（假成功）→ 用 `> log 2>&1` 单独记
 
@@ -180,12 +181,12 @@ git merge upstream/master      # 或 rebase
 → .\Scripts\Set-ReleaseVersion.ps1 -Tag v0.1.x
 → commit → 推 master
 → git tag -a v0.1.x -m "v0.1.x：<一句话>" → 推 tag
-→ Scripts/Build-Release.ps1 -Version <上游日期> -OutputDirectory <全新空目录> -SourcePath <repo>
+→ Scripts/Build-Release.ps1 -Version <上游日期> -OutputDirectory <全新空目录>
 → 建 Release → 上传 Win11Debloat.zip + SHA256SUMS + Get.ps1
 → 验证
 ```
 
-- PS 5.1 下 `Build-Release.ps1` **必须显式传 `-SourcePath`**，否则 `$PSScriptRoot` 为空
+- `Build-Release.ps1` / `Set-ReleaseVersion.ps1` 的 `-SourcePath` 可省略（默认取脚本上级目录）。**默认值必须写在脚本体里，不能写进 `param()` 块**，原因见 §6
 - `-Version` 只接受 `yyyy.MM.dd`（填上游日期）；我们的 `v0.1.x` 只体现在 tag / Release 标题
 - 资产名必须是 `Win11Debloat.zip` + `SHA256SUMS`，否则一键脚本走「无校验」分支
 - **发行包只含 `en-US` + `zh-CN` 两个语种目录**：`Build-Release.ps1` 扫描 `Config/Languages` 并把其余语种加进排除列表（动态扫描，上游新增语种自动排除）。仓库源码保留全部语种是为了同步上游时无冲突——**不要为了"精简"删源码里的语言目录**，那会让每次 merge 都要重新 `git rm` 几十个文件。控制台中文化本来也只有中英两套，其他语种只能得到「当地界面 + 英文控制台」

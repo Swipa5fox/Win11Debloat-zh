@@ -77,6 +77,29 @@ Describe 'Release packaging' {
         }
     }
 
+    It 'resolves the source tree from its own location when no path is passed' {
+        # Regression: $PSScriptRoot is empty during parameter binding for an advanced script,
+        # so the default must be computed in the body instead of the param block.
+        $layout = Join-Path $TestDrive 'default-source-layout'
+        foreach ($directory in 'Scripts', 'Config/Languages/en-US') {
+            New-Item -ItemType Directory -Path (Join-Path $layout $directory) -Force | Out-Null
+        }
+        Copy-Item -LiteralPath (Join-Path $repositoryRoot 'Win11Debloat.ps1') -Destination $layout
+        Copy-Item -LiteralPath (Join-Path $repositoryRoot 'Scripts/Get.ps1') -Destination (Join-Path $layout 'Scripts/Get.ps1')
+        Copy-Item -LiteralPath $buildScript -Destination (Join-Path $layout 'Scripts/Build-Release.ps1')
+        Set-Content -LiteralPath (Join-Path $layout 'Config/Languages/en-US/Apps.json') -Value '{}'
+
+        $output = Join-Path $TestDrive 'default-source-output'
+        & (Join-Path $layout 'Scripts/Build-Release.ps1') -Version $version -OutputDirectory $output
+
+        $extracted = Join-Path $TestDrive 'default-source-extracted'
+        Expand-Archive -LiteralPath (Join-Path $output 'Win11Debloat.zip') -DestinationPath $extracted
+        $root = Join-Path $extracted "Win11Debloat-$version"
+        Test-Path -LiteralPath (Join-Path $root 'Win11Debloat.ps1') | Should -BeTrue
+        Test-Path -LiteralPath (Join-Path $root 'Scripts/Get.ps1') | Should -BeTrue
+        Test-Path -LiteralPath (Join-Path $root 'Scripts/Build-Release.ps1') | Should -BeFalse
+    }
+
     It 'rejects invalid version input and refuses to overwrite output' {
         { & $buildScript -Version '../2026' -OutputDirectory (Join-Path $TestDrive 'invalid') } | Should -Throw
         { & $buildScript -Version '2026.02.30' -OutputDirectory (Join-Path $TestDrive 'invalid-date') } | Should -Throw

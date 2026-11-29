@@ -9,10 +9,17 @@ param(
     [string]$Version,
     [Parameter(Mandatory)]
     [string]$OutputDirectory,
-    [string]$SourcePath = (Split-Path -Parent $PSScriptRoot)
+    [string]$SourcePath
 )
 
 $ErrorActionPreference = 'Stop'
+
+# $PSScriptRoot is still empty while an advanced script binds its parameters, so a default
+# written in the param block silently becomes ''. Resolve it here, where the script scope exists.
+if ([string]::IsNullOrWhiteSpace($SourcePath)) {
+    $SourcePath = Split-Path -Parent $PSScriptRoot
+}
+
 $null = [datetime]::ParseExact($Version.Substring(0, 10), 'yyyy.MM.dd', [cultureinfo]::InvariantCulture)
 $outputPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 New-Item -ItemType Directory -Path $outputPath -Force | Out-Null

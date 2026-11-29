@@ -23,10 +23,16 @@ param(
     [ValidatePattern('^v\d+\.\d+\.\d+(?:\.\d+)?$')]
     [string]$Tag,
 
-    [string]$SourcePath = (Split-Path -Parent $PSScriptRoot)
+    [string]$SourcePath
 )
 
 $ErrorActionPreference = 'Stop'
+
+# $PSScriptRoot is still empty while an advanced script binds its parameters, so a default
+# written in the param block silently becomes ''. Resolve it here, where the script scope exists.
+if ([string]::IsNullOrWhiteSpace($SourcePath)) {
+    $SourcePath = Split-Path -Parent $PSScriptRoot
+}
 
 $scriptPath = Join-Path $SourcePath 'Win11Debloat.ps1'
 if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {

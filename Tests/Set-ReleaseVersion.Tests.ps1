@@ -48,6 +48,20 @@ $script:ReleaseVersion = "v0.1.5.1"
         ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) | Should -BeTrue
     }
 
+    It 'resolves the source tree from its own location when no path is passed' {
+        # Regression: $PSScriptRoot is empty during parameter binding for an advanced script,
+        # so the default must be computed in the body instead of the param block.
+        $scriptDirectory = Join-Path $script:fixtureRoot 'Scripts'
+        New-Item -ItemType Directory -Path $scriptDirectory -Force | Out-Null
+        Copy-Item -LiteralPath $script:setVersionScript -Destination $scriptDirectory
+
+        & (Join-Path $scriptDirectory 'Set-ReleaseVersion.ps1') -Tag 'v0.1.5.7'
+
+        $text = [IO.File]::ReadAllText($script:sourcePath)
+        $text | Should -Match '\$script:ReleaseVersion = "v0\.1\.5\.7"'
+        $text | Should -Match '\$script:Version = "2026\.10\.31"'
+    }
+
     It 'refuses a source tree without a release version assignment' {
         [IO.File]::WriteAllText($script:sourcePath, '$script:Version = "2026.10.31"', [Text.UTF8Encoding]::new($true))
 
