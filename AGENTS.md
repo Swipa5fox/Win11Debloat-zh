@@ -29,11 +29,11 @@ README 顶部用**三行对比表**（界面语言 / 控制台与日志 / 移除
 | 发布版本 | `$script:ReleaseVersion = "v0.1.5.3"` |
 | 上游日期版本 | `$script:Version = "2026.10.31"` |
 | 上游基线 commit | `5d88bfe`（2026.10.30 Release） |
-| 测试基线 | **1049 passed / 0 failed**，约 90–120 秒 |
-| 相对上游差异 | 73 文件 / +5568 / −1517 |
-| 历史 | 610 提交，与上游**有共同祖先**，可直接 merge / rebase |
+| 测试基线 | **1050 passed / 0 failed**，约 90–120 秒 |
+| 相对上游差异 | 75 文件 / +5594 / −1519 |
+| 历史 | 612 提交，与上游**有共同祖先**，可直接 merge / rebase |
 
-数字会变。**以实跑为准**：`.\Scripts\Run-Tests.ps1`、`git diff --stat 5d88bfe HEAD`。
+数字会变。**以实跑为准**：`.\Scripts\Run-Tests.ps1`、`git diff --stat 5d88bfe HEAD`；表格记录的是上一次提交时的值，本文件自身改动不会计入。
 
 ---
 
