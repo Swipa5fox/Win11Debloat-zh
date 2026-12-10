@@ -511,22 +511,22 @@ $WinVersion = Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\Current
 # Check if the machine supports Modern Standby, this is used to determine if the DisableModernStandbyNetworking option can be used
 $script:ModernStandbySupported = Test-ModernStandbySupport
 
-# CLI menus, operation messages, and app selection always use English.
-$script:UiPreferences = Get-UiPreferences
-$script:Lang = Import-LanguageFile -LanguageCode 'en-US'
-
 $script:Params = $PSBoundParameters
 $script:UndoParams = @{}
 
 # Read-only self-check: report what the Defender removal left behind and exit. Handled before mode
 # selection so it never applies anything, and so it can be run right after the reboot that follows a
-# removal.
+# removal. Runs before the CLI language reset below, so it honours -Language like the GUI does.
 if ($script:Params.ContainsKey('VerifyDefenderRemoval')) {
     if (-not (Show-DefenderRemovalReport)) {
         Wait-ForKeyPress -ExitCode 1
     }
     Wait-ForKeyPress
 }
+
+# CLI menus, operation messages, and app selection always use English.
+$script:UiPreferences = Get-UiPreferences
+$script:Lang = Import-LanguageFile -LanguageCode 'en-US'
 
 # DisableClickToDo is deprecated, Click to Do is now disabled as part of DisableRecall
 if ($script:Params.ContainsKey('DisableClickToDo')) {
