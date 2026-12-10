@@ -38,8 +38,7 @@ $archivePath = Join-Path $outputPath 'Win11Debloat.zip'
 # and the list is discovered rather than hardcoded so a new upstream locale is excluded too.
 $retainedLanguageFolders = @('en-US', 'zh-CN')
 $excludedPaths = @(
-    '.git', '.github', '.gitignore', 'Tests', 'Logs', 'Backups',
-    'Scripts/Build-Release.ps1', 'Scripts/Run-Tests.ps1',
+    '.git', '.github', '.gitignore', 'Tests', 'Tools', 'Logs', 'Backups',
     'LastUsedSettings.json', 'Config/LastUsedSettings.json'
 )
 $languagesPath = Join-Path $SourcePath 'Config/Languages'

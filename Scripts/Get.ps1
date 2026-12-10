@@ -28,6 +28,7 @@
     [switch]$EnableWindowsSubsystemForLinux,
     [switch]$DisableTelemetry,
     [switch]$DisableFastStartup,
+    [switch]$DisableStartupDelay,
     [switch]$DisableBitlockerAutoEncryption,
     [switch]$DisableModernStandbyNetworking,
     [switch]$DisableNotifications,
@@ -65,9 +66,10 @@
     [switch]$DisableStartRecommended,
     [switch]$DisableStartAllApps, [switch]$StartAllAppsCategory, [switch]$StartAllAppsGrid, [switch]$StartAllAppsList,
     [switch]$DisableStartPhoneLink,
+    [switch]$DisableStartWebView2,
     [switch]$DisableCopilot,
     [switch]$DisableRecall,
-    [switch]$DisableClickToDo,
+    [switch]$DisableClickToDo, # Deprecated: now part of DisableRecall
     [switch]$DisableAISvcAutoStart,
     [switch]$DisablePaintAI,
     [switch]$DisableNotepadAI,
@@ -237,7 +239,7 @@ if ($expectedArchiveHash -and -not (Test-FileHashMatch $tempArchivePath $expecte
     Exit 1
 }
 
-# Remove old script folder if it exists, but keep configs, logs and backups
+# Remove old script files if they exist, but keep logs and backups
 if (Test-Path $tempWorkPath) {
     Write-Output ""
     Write-Output (Get-ConsoleText "> Cleaning up old script files...")
@@ -351,13 +353,12 @@ if ($null -ne $debloatProcess) {
     $exitCode = $debloatProcess.ExitCode
 }
 
-# Remove all remaining script files, except for configs, logs and backups
+# Remove all remaining script files, except for logs and backups
 if (Test-Path $tempWorkPath) {
     Write-Output ""
     Write-Output (Get-ConsoleText "> Cleaning up...")
 
-    # Cleanup, remove Win11Debloat directory
-    Get-ChildItem -Path $tempWorkPath -Exclude Config,Logs,Backups | Remove-Item -Recurse -Force
+    Get-ChildItem -Path $tempWorkPath -Exclude Logs,Backups | Remove-Item -Recurse -Force
 }
 
 Write-Output ""

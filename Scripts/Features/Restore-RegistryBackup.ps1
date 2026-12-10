@@ -1,4 +1,4 @@
-<#
+﻿<#
     .SYNOPSIS
         Loads a registry backup from a JSON file and normalizes its contents.
 
@@ -246,9 +246,29 @@ function Restore-RegistryBackupState {
     $restoreAction = {
         param($normalizedBackup)
 
-        Write-Host (Get-ConsoleText "Applying registry restore from {0} root snapshot(s)." -FormatArgs @($(@($normalizedBackup.RegistryKeys).Count)))
-        foreach ($rootSnapshot in @($normalizedBackup.RegistryKeys)) {
-            Restore-RegistryKeySnapshot -Snapshot $rootSnapshot
+        $rootSnapshots = @($normalizedBackup.RegistryKeys)
+
+        foreach ($rootSnapshot in $rootSnapshots) {
+            Test-RegistryKeySnapshotCanBeRestored -Snapshot $rootSnapshot
+        }
+
+        Write-Host (Get-ConsoleText "Applying registry restore from {0} root snapshot(s)." -FormatArgs @($($rootSnapshots.Count)))
+        $failureCount = 0
+
+        foreach ($rootSnapshot in $rootSnapshots) {
+            try {
+                Restore-RegistryKeySnapshot -Snapshot $rootSnapshot
+            }
+            catch {
+                $failureCount++
+                Write-Warning (Get-ConsoleText "Failed to restore '{0}': {1}" -FormatArgs @($($rootSnapshot.Path), $_.Exception.Message))
+            }
+        }
+
+        if ($failureCount -gt 0) {
+            $restoreError = [System.InvalidOperationException]::new("Registry restore finished with $failureCount failed key(s). See console for details.")
+            $restoreError.Data['RegistryRestoreFailureCount'] = $failureCount
+            throw $restoreError
         }
     }
 

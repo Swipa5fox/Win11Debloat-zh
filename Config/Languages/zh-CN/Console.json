@@ -349,5 +349,10 @@
   "Unable to read UI preferences: {0}": "无法读取界面偏好设置：{0}",
   "Unable to read the Windows build number: {0}": "无法读取 Windows 内部版本号：{0}",
   "Unable to update UI preferences: {0}": "无法保存界面偏好设置：{0}",
-  "Unrecognized executable registry setting: {0}": "未识别的可执行文件注册表设置：{0}"
+  "Unrecognized executable registry setting: {0}": "未识别的可执行文件注册表设置：{0}",
+  "-DisableClickToDo is no longer supported and will be ignored. Use -DisableRecall to disable Click to Do.": "-DisableClickToDo 已不再支持，将被忽略。请改用 -DisableRecall 禁用“单击以执行”。",
+  "A feature is missing a FeatureId in Features.json and will be skipped.": "Features.json 中有一项功能缺少 FeatureId，将被跳过。",
+  "Failed to restore '{0}': {1}": "恢复“{0}”失败：{1}",
+  "This release does not publish both Win11Debloat.zip and SHA256SUMS. Downloading the source archive without SHA-256 verification.": "此版本没有同时提供 Win11Debloat.zip 与 SHA256SUMS，将下载未经 SHA-256 校验的源代码归档。",
+  "Unable to enumerate installed Appx packages: {0}": "无法枚举已安装的 Appx 包：{0}"
 }

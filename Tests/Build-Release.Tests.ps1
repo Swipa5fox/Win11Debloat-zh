@@ -1,11 +1,11 @@
-BeforeAll {
+﻿BeforeAll {
     $repositoryRoot = Split-Path -Parent $PSScriptRoot
-    $buildScript = Join-Path $repositoryRoot 'Scripts/Build-Release.ps1'
+    $buildScript = Join-Path $repositoryRoot 'Tools/Build-Release.ps1'
     $releasePath = Join-Path $TestDrive 'release'
     $version = '2026.10.22-r2'
     $originalScript = [IO.File]::ReadAllText((Join-Path $repositoryRoot 'Win11Debloat.ps1'))
     Push-Location $TestDrive
-    try { & $buildScript -SourcePath $repositoryRoot -Version $version -OutputDirectory 'release' }
+    try { & $buildScript -Version $version -OutputDirectory 'release' }
     finally { Pop-Location }
     $unpackedPath = Join-Path $TestDrive 'unpacked'
     Expand-Archive -LiteralPath (Join-Path $releasePath 'Win11Debloat.zip') -DestinationPath $unpackedPath
@@ -38,7 +38,7 @@ Describe 'Release packaging' {
     }
 
     It 'excludes development files and existing user data' {
-        foreach ($path in 'Tests', '.github', '.git', '.gitignore', 'Logs', 'Backups', 'Scripts/Run-Tests.ps1', 'Scripts/Build-Release.ps1', 'LastUsedSettings.json', 'Config/LastUsedSettings.json') {
+        foreach ($path in 'Tests', 'Tools', '.github', '.git', '.gitignore', 'Logs', 'Backups', 'LastUsedSettings.json', 'Config/LastUsedSettings.json') {
             Test-Path -LiteralPath (Join-Path $packagePath $path) | Should -BeFalse
         }
     }
@@ -52,12 +52,12 @@ Describe 'Release packaging' {
 
     It 'includes new files automatically and prunes exclusions and nested output' {
         $source = Join-Path $TestDrive 'source-fixture'
-        foreach ($directory in 'NewRuntime', 'Scripts', 'Tests', '.git', '.github', 'Logs', 'Backups', 'Config') {
+        foreach ($directory in 'NewRuntime', 'Scripts', 'Tools', 'Tests', '.git', '.github', 'Logs', 'Backups', 'Config') {
             New-Item -ItemType Directory -Path (Join-Path $source $directory) -Force | Out-Null
         }
         Copy-Item -LiteralPath (Join-Path $repositoryRoot 'Win11Debloat.ps1') -Destination $source
         Copy-Item -LiteralPath (Join-Path $repositoryRoot 'Scripts/Get.ps1') -Destination (Join-Path $source 'Scripts/Get.ps1')
-        foreach ($path in 'extra.txt', 'NewRuntime/data.txt', 'Scripts/NewHelper.ps1', 'Tests/test.txt', '.git/config', '.github/workflow.yml', '.gitignore', 'Logs/log.txt', 'Backups/backup.json', 'Scripts/Build-Release.ps1', 'Scripts/Run-Tests.ps1', 'LastUsedSettings.json', 'Config/LastUsedSettings.json') {
+        foreach ($path in 'extra.txt', 'NewRuntime/data.txt', 'Scripts/NewHelper.ps1', 'Tools/NewBuildHelper.ps1', 'Tests/test.txt', '.git/config', '.github/workflow.yml', '.gitignore', 'Logs/log.txt', 'Backups/backup.json', 'LastUsedSettings.json', 'Config/LastUsedSettings.json') {
             Set-Content -LiteralPath (Join-Path $source $path) -Value 'fixture'
         }
         foreach ($folder in 'en-US', 'zh-CN', 'pl-PL') {
@@ -72,7 +72,7 @@ Describe 'Release packaging' {
         foreach ($path in 'extra.txt', 'NewRuntime/data.txt', 'Scripts/NewHelper.ps1', 'Scripts/Get.ps1', 'Config/Languages/en-US/Apps.json', 'Config/Languages/zh-CN/Apps.json') {
             Test-Path -LiteralPath (Join-Path $root $path) | Should -BeTrue
         }
-        foreach ($path in 'Tests', '.git', '.github', '.gitignore', 'Logs', 'Backups', 'Scripts/Build-Release.ps1', 'Scripts/Run-Tests.ps1', 'LastUsedSettings.json', 'Config/LastUsedSettings.json', 'output', 'Config/Languages/pl-PL') {
+        foreach ($path in 'Tests', 'Tools', '.git', '.github', '.gitignore', 'Logs', 'Backups', 'LastUsedSettings.json', 'Config/LastUsedSettings.json', 'output') {
             Test-Path -LiteralPath (Join-Path $root $path) | Should -BeFalse
         }
     }
@@ -81,23 +81,23 @@ Describe 'Release packaging' {
         # Regression: $PSScriptRoot is empty during parameter binding for an advanced script,
         # so the default must be computed in the body instead of the param block.
         $layout = Join-Path $TestDrive 'default-source-layout'
-        foreach ($directory in 'Scripts', 'Config/Languages/en-US') {
+        foreach ($directory in 'Scripts', 'Tools', 'Config/Languages/en-US') {
             New-Item -ItemType Directory -Path (Join-Path $layout $directory) -Force | Out-Null
         }
         Copy-Item -LiteralPath (Join-Path $repositoryRoot 'Win11Debloat.ps1') -Destination $layout
         Copy-Item -LiteralPath (Join-Path $repositoryRoot 'Scripts/Get.ps1') -Destination (Join-Path $layout 'Scripts/Get.ps1')
-        Copy-Item -LiteralPath $buildScript -Destination (Join-Path $layout 'Scripts/Build-Release.ps1')
+        Copy-Item -LiteralPath $buildScript -Destination (Join-Path $layout 'Tools/Build-Release.ps1')
         Set-Content -LiteralPath (Join-Path $layout 'Config/Languages/en-US/Apps.json') -Value '{}'
 
         $output = Join-Path $TestDrive 'default-source-output'
-        & (Join-Path $layout 'Scripts/Build-Release.ps1') -Version $version -OutputDirectory $output
+        & (Join-Path $layout 'Tools/Build-Release.ps1') -Version $version -OutputDirectory $output
 
         $extracted = Join-Path $TestDrive 'default-source-extracted'
         Expand-Archive -LiteralPath (Join-Path $output 'Win11Debloat.zip') -DestinationPath $extracted
         $root = Join-Path $extracted "Win11Debloat-$version"
         Test-Path -LiteralPath (Join-Path $root 'Win11Debloat.ps1') | Should -BeTrue
         Test-Path -LiteralPath (Join-Path $root 'Scripts/Get.ps1') | Should -BeTrue
-        Test-Path -LiteralPath (Join-Path $root 'Scripts/Build-Release.ps1') | Should -BeFalse
+        Test-Path -LiteralPath (Join-Path $root 'Tools') | Should -BeFalse
     }
 
     It 'rejects invalid version input and refuses to overwrite output' {

@@ -26,6 +26,7 @@ param (
     [switch]$EnableWindowsSubsystemForLinux,
     [switch]$DisableTelemetry,
     [switch]$DisableFastStartup,
+    [switch]$DisableStartupDelay,
     [switch]$DisableBitlockerAutoEncryption,
     [switch]$DisableModernStandbyNetworking,
     [switch]$DisableStorageSense,
@@ -63,9 +64,10 @@ param (
     [switch]$DisableStartRecommended,
     [switch]$DisableStartAllApps, [switch]$StartAllAppsCategory, [switch]$StartAllAppsGrid, [switch]$StartAllAppsList,
     [switch]$DisableStartPhoneLink,
+    [switch]$DisableStartWebView2,
     [switch]$DisableCopilot,
     [switch]$DisableRecall,
-    [switch]$DisableClickToDo,
+    [switch]$DisableClickToDo, # Deprecated: now part of DisableRecall
     [switch]$DisableAISvcAutoStart,
     [switch]$DisablePaintAI,
     [switch]$DisableNotepadAI,
@@ -197,10 +199,10 @@ if (-not $isAdmin -and -not $VerifyDefenderRemoval) {
 }
 
 # Define script-level variables & paths
-$script:Version = "2026.10.31"
+$script:Version = "2026.12.09"
 # Release number of this repository, shown next to the upstream date in the about window so a
 # screenshot from a user identifies the build. Build-Release.ps1 only rewrites the line above.
-$script:ReleaseVersion = "v0.1.5.5"
+$script:ReleaseVersion = "v0.1.5.6"
 $configPath = Join-Path $PSScriptRoot 'Config'
 # Deployment environments such as SCCM task sequences may not define LOCALAPPDATA.
 if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
@@ -238,7 +240,8 @@ $script:LoadAppsDetailsScriptPath = Join-Path (Join-Path $scriptsPath 'FileIO') 
 $script:TestAppInWingetListScriptPath = Join-Path (Join-Path $scriptsPath 'AppRemoval') 'Test-AppInWingetList.ps1'
 $script:ImportLanguageFileScriptPath = Join-Path (Join-Path $scriptsPath 'FileIO') 'Import-LanguageFile.ps1'
 
-$script:ControlParams = 'WhatIf', 'Confirm', 'Verbose', 'Debug', 'LogPath', 'Language', 'Silent', 'Sysprep', 'User', 'SkipExplorerRestart', 'SkipRegistryBackup', 'RunDefaults', 'RunDefaultsLite', 'RunSavedSettings', 'Config', 'CLI', 'AppRemovalTarget', 'AcceptDefenderRemovalRisk', 'VerifyDefenderRemoval'
+# Explicitly passed common parameters such as -ErrorAction also end up in $PSBoundParameters, but they are not features
+$script:ControlParams = @([System.Management.Automation.PSCmdlet]::CommonParameters) + 'WhatIf', 'Confirm', 'LogPath', 'Language', 'Silent', 'Sysprep', 'User', 'SkipExplorerRestart', 'SkipRegistryBackup', 'RunDefaults', 'RunDefaultsLite', 'RunSavedSettings', 'Config', 'CLI', 'AppRemovalTarget', 'AcceptDefenderRemovalRisk', 'VerifyDefenderRemoval'
 
 # Set once the user has typed the confirmation word (or opted in for unattended runs), so the prompt
 # is not repeated when the GUI hands control back to the main script.
@@ -249,7 +252,6 @@ $script:GuiWindow = $null
 $script:CancelRequested = $false
 $script:ApplyProgressCallback = $null
 $script:ApplySubStepCallback = $null
-$script:RegistryImportFailures = 0
 $script:AppRemovalFailures = 0
 $script:AppRemovalVerificationUnavailable = $false
 
@@ -354,8 +356,8 @@ $script:Features = @{}
 try {
     $featuresData = Get-Content -Path $script:FeaturesFilePath -Raw | ConvertFrom-Json
     foreach ($feature in $featuresData.Features) {
-        if ([string]::IsNullOrWhiteSpace([string]$feature.FeatureId) -or [string]::IsNullOrWhiteSpace([string]$feature.Label) -or [string]::IsNullOrWhiteSpace([string]$feature.ApplyText)) {
-            Write-Warning (Get-ConsoleText "Feature '{0}' is missing a FeatureId, Label, or ApplyText in Features.json and will be skipped." -FormatArgs @($($feature.FeatureId)))
+        if ([string]::IsNullOrWhiteSpace([string]$feature.FeatureId)) {
+            Write-Warning (Get-ConsoleText "A feature is missing a FeatureId in Features.json and will be skipped.")
             continue
         }
         $script:Features[$feature.FeatureId] = $feature
@@ -509,8 +511,9 @@ $WinVersion = Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\Current
 # Check if the machine supports Modern Standby, this is used to determine if the DisableModernStandbyNetworking option can be used
 $script:ModernStandbySupported = Test-ModernStandbySupport
 
-# Explicit -Language takes precedence over saved UI preferences and the system culture.
-Initialize-UiPreferences -Language $Language
+# CLI menus, operation messages, and app selection always use English.
+$script:UiPreferences = Get-UiPreferences
+$script:Lang = Import-LanguageFile -LanguageCode 'en-US'
 
 $script:Params = $PSBoundParameters
 $script:UndoParams = @{}
@@ -523,6 +526,12 @@ if ($script:Params.ContainsKey('VerifyDefenderRemoval')) {
         Wait-ForKeyPress -ExitCode 1
     }
     Wait-ForKeyPress
+}
+
+# DisableClickToDo is deprecated, Click to Do is now disabled as part of DisableRecall
+if ($script:Params.ContainsKey('DisableClickToDo')) {
+    Write-Warning (Get-ConsoleText "-DisableClickToDo is no longer supported and will be ignored. Use -DisableRecall to disable Click to Do.")
+    $null = $script:Params.Remove('DisableClickToDo')
 }
 
 # Add default Apps parameter when RemoveApps is requested and Apps was not explicitly provided
@@ -617,7 +626,9 @@ if ((-not $script:Params.Count) -or $RunDefaults -or $RunDefaultsLite -or $RunSa
         }
         else {
             try {
-                $result = Show-MainWindow
+                # Explicit -Language takes precedence over saved UI preferences and the system culture.
+                Initialize-UiPreferences -Language $Language
+                $null = Show-MainWindow
             
                 try {
                     Stop-Transcript
@@ -627,6 +638,7 @@ if ((-not $script:Params.Count) -or $RunDefaults -or $RunDefaultsLite -or $RunSa
                 Exit
             }
             catch {
+                $script:Lang = Import-LanguageFile -LanguageCode 'en-US'
                 Write-Warning (Get-ConsoleText "The graphical interface could not start: {0}" -FormatArgs @($($_.Exception.Message)))
                 Write-Verbose (Get-ConsoleText "GUI Failure details: {0}" -FormatArgs @($($_.Exception.ToString())))
                 if (-not $Silent) {

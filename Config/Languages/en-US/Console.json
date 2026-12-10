@@ -349,5 +349,10 @@
   "Unable to read UI preferences: {0}": "Unable to read UI preferences: {0}",
   "Unable to read the Windows build number: {0}": "Unable to read the Windows build number: {0}",
   "Unable to update UI preferences: {0}": "Unable to update UI preferences: {0}",
-  "Unrecognized executable registry setting: {0}": "Unrecognized executable registry setting: {0}"
+  "Unrecognized executable registry setting: {0}": "Unrecognized executable registry setting: {0}",
+  "-DisableClickToDo is no longer supported and will be ignored. Use -DisableRecall to disable Click to Do.": "-DisableClickToDo is no longer supported and will be ignored. Use -DisableRecall to disable Click to Do.",
+  "A feature is missing a FeatureId in Features.json and will be skipped.": "A feature is missing a FeatureId in Features.json and will be skipped.",
+  "Failed to restore '{0}': {1}": "Failed to restore '{0}': {1}",
+  "This release does not publish both Win11Debloat.zip and SHA256SUMS. Downloading the source archive without SHA-256 verification.": "This release does not publish both Win11Debloat.zip and SHA256SUMS. Downloading the source archive without SHA-256 verification.",
+  "Unable to enumerate installed Appx packages: {0}": "Unable to enumerate installed Appx packages: {0}"
 }
