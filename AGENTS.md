@@ -26,14 +26,14 @@ README 顶部用**三行对比表**（界面语言 / 控制台与日志 / 移除
 
 | 项 | 值 |
 |---|---|
-| 发布版本 | `$script:ReleaseVersion = "v0.1.5.5"` |
+| 发布版本 | `$script:ReleaseVersion = "v0.1.5.6"` |
 | 上游日期版本 | `$script:Version = "2026.10.31"` |
-| 上游基线 commit | `5d88bfe`（2026.10.30 Release） |
+| 上游基线 commit | `ba69448`（2026.12.09 Release） |
 | 测试基线 | **1052 passed / 0 failed**，约 90–120 秒 |
 | 相对上游差异 | 75 文件 / +5646 / −1520 |
 | 历史 | 与上游**有共同祖先**（2026-11-21 重建），可直接 merge / rebase |
 
-数字会变。**以实跑为准**：`.\Scripts\Run-Tests.ps1`、`git diff --stat 5d88bfe HEAD`；表格记录的是上一次提交时的值，本文件自身改动不会计入。
+数字会变。**以实跑为准**：`.\Tools\Run-Tests.ps1`、`git diff --stat ba69448 HEAD`；表格记录的是上一次提交时的值，本文件自身改动不会计入。
 
 ---
 
@@ -43,7 +43,6 @@ README 顶部用**三行对比表**（界面语言 / 控制台与日志 / 移除
 Win11Debloat.ps1          入口：参数 → 语言 → 提权 → GUI/CLI 分流 → Invoke-AllChanges
 Scripts/
   Get.ps1                 一键启动器（独立分发，内联了 Get-ConsoleText）
-  Run-Tests.ps1 / Build-Release.ps1 / Set-ReleaseVersion.ps1
   AppRemoval/             应用移除（含强制卸载 Edge）
   CLI/                    控制台菜单与输出
   Features/               Invoke-Changes（总执行器）、注册表应用/备份/还原
@@ -53,12 +52,12 @@ Scripts/
   Helpers/                注册表路径、用户目录、构建判定等
   Threading/              Invoke-NonBlocking、Invoke-DoEvents
 Config/
-  Features.json           12 分类 + 105 个功能项
+  Features.json           12 分类 + 106 个功能项
   Apps.json               162 个预装应用
-  Languages/<locale>/     Chrome / Apps / Categories / Features / Console（仓库保留上游 13 个语种；打包只带 en-US + zh-CN，见 §10）
+  Languages/<locale>/     Chrome / Apps / Categories / Features / Console（仓库保留上游 14 个语种；打包只带 en-US + zh-CN，见 §10）
 Regfiles/                 246 个 .reg（含 Undo/ 64 个、Sysprep/ 92 个）
 Schemas/                  11 个 XAML
-Tests/                    53 个测试文件
+Tests/                    57 个测试文件
 Docs/                     设计参考文档
 ```
 
@@ -75,7 +74,7 @@ Docs/                     设计参考文档
 | 新增 GUI 脚本 → 加进 `Tests/XamlContracts.Tests.ps1` 的 `$receiverSchemas` | 否则 FindName 契约测试挂；扫描范围是 `Scripts/GUI` + `Scripts/Defender` |
 | 新增开关 → 同步加进 `Scripts/Get.ps1` | 否则 `FeatureParameterContracts` 挂 |
 | 语言包复数键 `_one` / `_other` 必须成对 | 中文两者填同一文本，`{0}`/`{1}` 与英文一一对应 |
-| 版本号只改一行：`.\Scripts\Set-ReleaseVersion.ps1 -Tag v0.1.x` | 它保留 BOM、不碰 `$script:Version`；版本按微版本走 |
+| 版本号只改一行：`.\Tools\Set-ReleaseVersion.ps1 -Tag v0.1.x` | 它保留 BOM、不碰 `$script:Version`；版本按微版本走 |
 | 代码文件保持纯 ASCII，中文只进 JSON | Defender 相关脚本尤其如此 |
 | 每次改完顺手核对文档里的数字 | 过时数字比没有更害人 |
 
@@ -88,14 +87,14 @@ Docs/                     设计参考文档
 ```powershell
 git fetch upstream --no-tags
 git merge upstream/master      # 或 rebase
-# 解冲突 → .\Scripts\Run-Tests.ps1 → push
+# 解冲突 → .\Tools\Run-Tests.ps1 → push
 ```
 
 **不要压平历史**。`backup/pre-rebase` 是旧孤立历史的兜底，那条腿上的同步才需要用「文件哈希找交集 + `git apply -3`」的老流程。README 的「同步上游更新」一节也已按 merge 流程改写。
 
 同步后必须检查：
 
-1. `grep 'function Get-ConsoleText'` 只应出现在 `Scripts/Get.ps1`、`Scripts/Run-Tests.ps1`
+1. `grep 'function Get-ConsoleText'` 的合法落点只有四处：`Scripts/FileIO/Import-LanguageFile.ps1`（主定义）、`Scripts/Get.ps1`（独立启动器）、`Scripts/Threading/Invoke-NonBlocking.ps1`（后台 runspace 模板）、`Tools/Run-Tests.ps1`（测试桩）。多出第五处就是有人整份覆盖了上游文件
 2. `Assets/Images/` 会被上游整目录覆盖 → 重拍预览图
 3. `Scripts/FileIO/Console-Overlay.ps1` 仍在（它承载整个控制台汉化）
 4. 语言包校订**不要提 PR 给上游**：2026-11-21 对 `3d8feef` 做过键集 / 占位符 / 未译 / 方向词四轮审计，上游 zh-CN 没有客观误译，我们那 333 条改写基本是措辞偏好（「恢复」vs「还原」这类），提了只是噪音。将来真遇到客观错（占位符丢 `{0}`、把 disable 译成启用、整句漏译）再单独提
@@ -177,11 +176,11 @@ git merge upstream/master      # 或 rebase
 ## 10. 发布流程
 
 ```
-.\Scripts\Run-Tests.ps1 全绿
-→ .\Scripts\Set-ReleaseVersion.ps1 -Tag v0.1.x
+.\Tools\Run-Tests.ps1 全绿
+→ .\Tools\Set-ReleaseVersion.ps1 -Tag v0.1.x
 → commit → 推 master
 → git tag -a v0.1.x -m "v0.1.x：<一句话>" → 推 tag
-→ Scripts/Build-Release.ps1 -Version <上游日期> -OutputDirectory <全新空目录>
+→ Tools/Build-Release.ps1 -Version <上游日期> -OutputDirectory <全新空目录>
 → 建 Release → 上传 Win11Debloat.zip + SHA256SUMS + Get.ps1
 → 验证
 ```

@@ -1,6 +1,6 @@
 BeforeAll {
     $script:repositoryRoot = Split-Path -Parent $PSScriptRoot
-    $script:setVersionScript = Join-Path $script:repositoryRoot 'Scripts/Set-ReleaseVersion.ps1'
+    $script:setVersionScript = Join-Path $script:repositoryRoot 'Tools/Set-ReleaseVersion.ps1'
 
     function ConvertTo-ComparableVersion {
         param([Parameter(Mandatory)][string]$Tag)

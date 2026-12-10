@@ -15,7 +15,7 @@
         Repository root containing Win11Debloat.ps1. Defaults to the parent of this script's folder.
 
     .EXAMPLE
-        .\Scripts\Set-ReleaseVersion.ps1 -Tag v0.1.5.2
+        .\Tools\Set-ReleaseVersion.ps1 -Tag v0.1.5.2
 #>
 [CmdletBinding()]
 param(
