@@ -73,15 +73,18 @@
 
 ## 使用方法
 
-> **懒得看文档？** 把下面这段话原样丢给任意 AI（ChatGPT、Claude、DeepSeek、豆包都行），让它按你的机器情况带你做：
->
-> ```
-> 帮我用 Win11Debloat 中文版清理这台 Windows 电脑，仓库：https://github.com/Swipa5fox/Win11Debloat-zh
-> 先看 README 告诉我它现在支持哪些功能，再问我三个问题：系统是 Win10 还是 Win11、想清掉哪些预装应用、
-> 要不要动 Windows Defender。然后给我一条能直接粘进 PowerShell 的命令，并说明这条命令会改什么、怎么还原。
-> ```
->
-> 它会自己去读文档，你不用逐个参数对照。
+<details>
+<summary><b>懒得看文档？</b>把下面这段话原样丢给任意 AI（ChatGPT、Claude、DeepSeek、豆包都行），让它按你的机器情况带你做</summary>
+
+```
+帮我用 Win11Debloat 中文版清理这台 Windows 电脑，仓库：https://github.com/Swipa5fox/Win11Debloat-zh
+先看 README 告诉我它现在支持哪些功能，再问我三个问题：系统是 Win10 还是 Win11、想清掉哪些预装应用、
+要不要动 Windows Defender。然后给我一条能直接粘进 PowerShell 的命令，并说明这条命令会改什么、怎么还原。
+```
+
+它会自己去读文档，你不用逐个参数对照。
+
+</details>
 
 ### 方法一：一键运行（推荐）
 
