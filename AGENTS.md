@@ -59,6 +59,8 @@ Regfiles/                 246 个 .reg（含 Undo/ 64 个、Sysprep/ 92 个）
 Schemas/                  11 个 XAML
 Tests/                    57 个测试文件
 Docs/                     设计参考文档
+  Defender-Removal.md           面向用户的 Defender 移除详解（README 该节的外延）
+  Defender-Removal-Reference.md 外部项目对照与「能抄什么」判决书
 ```
 
 ---

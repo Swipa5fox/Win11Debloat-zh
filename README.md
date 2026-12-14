@@ -1,5 +1,10 @@
 # Win11Debloat 中文增强版
 
+[![Release](https://img.shields.io/github/v/release/Swipa5fox/Win11Debloat-zh?label=release)](https://github.com/Swipa5fox/Win11Debloat-zh/releases/latest)
+[![License](https://img.shields.io/github/license/Swipa5fox/Win11Debloat-zh)](./LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE)
+
 [Win11Debloat](https://github.com/Raphire/Win11Debloat) 的增强分支。上游是一个轻量、免安装的 PowerShell 脚本，用来清理 Windows 预装应用、关闭遥测、移除烦人的界面元素。
 
 这个仓库在上游基础上做两件事：**全链路中文**（不只界面，控制台与日志也一起）、**彻底移除 Microsoft Defender**（上游不做的功能）。其余部分尽量贴着上游走，功能跟进以官方 Release 为准。
@@ -10,17 +15,32 @@
 | **控制台与日志** | 有 `Console.json` 机制，但没有任何数据，全英文 | 中文（356 条），按「当前语言 → 英文 → 原文」三级回退 |
 | **移除 Defender** | 不提供 | 独立模块：服务 / 驱动 / 注册表 / COM / 防火墙 / 计划任务 / 目录，另有残留自检 |
 
-> 基于上游 **2026.12.09** 版本整合，当前发布版 `v0.1.5.6`。
+> 基于上游 **2026.12.09** 版本整合。
 
 <img src="/Assets/Images/home.png" alt="Win11Debloat 首页" width="100%">
+
+## 目录
+
+- [这个仓库做了什么](#这个仓库做了什么)
+- [界面预览](#界面预览)
+- [系统要求](#系统要求)
+- [使用方法](#使用方法)
+- [彻底移除 Microsoft Defender（危险操作）](#彻底移除-microsoft-defender危险操作)
+- [语言与主题](#语言与主题)
+- [与上游的差异](#与上游的差异)
+- [同步上游更新](#同步上游更新)
+- [性能](#性能)
+- [Q&A](#qa)
+- [致谢](#致谢)
+- [Star History](#star-history)
 
 ## 这个仓库做了什么
 
 ### 一、彻底移除 Microsoft Defender
 
-上游只做「优化项」，从来不碰卸载。这一整块是从零写的：服务注册（含新版才有的 `MsSecCore` / `MsSecFlt` / `MsSecWfp` 平台驱动）、过滤与早期启动驱动、策略与配置键、Shell / COM / WinRT 注册、`WebThreatDefense` 主机组、开机启动项、防火墙规则、计划任务、程序目录一起删，另配残留检测与只读自查。
+上游只做「优化项」，从来不碰卸载。这一整块是从零写的：服务注册、驱动、策略与配置键、Shell / COM / WinRT 注册、开机启动项、防火墙规则、计划任务、程序目录一起删，另配残留检测与只读自查。
 
-入口是主窗口独立的「Windows Defender」页，或命令行 `-RemoveWindowsDefender`。**不可撤销**，细节见 [下面的章节](#彻底移除-microsoft-defender危险操作)。
+入口是主窗口独立的「Windows Defender」页，或命令行 `-RemoveWindowsDefender`。**不可撤销**，删什么、怎么确认、怎么自查见[专门一节](#彻底移除-microsoft-defender危险操作)。
 
 ### 二、全链路中文
 
@@ -134,18 +154,6 @@ gh attestation verify Win11Debloat.zip --repo Swipa5fox/Win11Debloat-zh
 
 图形界面里有一个独立的「Windows Defender」页，命令行是 `-RemoveWindowsDefender`。**它删组件，不是关开关**：服务注册（`WinDefend`、`WdNisSvc`、`Sense`、`SecurityHealthService`，以及新版才有的 `MsSecCore` / `MsSecFlt` / `MsSecWfp` 平台驱动）、文件系统过滤与早期启动驱动（`WdFilter`、`WdNisDrv`、`WdBoot`）、策略与配置键、Shell/COM/WinRT 注册、`WebThreatDefense` 主机组、开机启动项、防火墙规则、计划任务、程序目录一并删除。
 
-### 界面里的 Defender 模块
-
-主窗口从「系统优化」往后翻一页就是，分三块：
-
-| 区块 | 作用 |
-|---|---|
-| **当前状态** | 显示「已安装 / 仅剩残留 / 未安装」，以及篡改保护是否开启、有没有第三方杀毒软件。残留会给出具体条目数 |
-| **彻底移除** | 勾选后随「应用更改」一起执行；执行前仍会弹出确认窗口，要求输入 `REMOVE` |
-| **残留检查** | 只读检查，按服务、注册表、启动项、COM、驱动、目录、计划任务、防火墙、一致性分组列出还没清掉的东西，红色是阻塞项、黄色是残留项 |
-
-没有任何 Defender 组件时，「彻底移除」会自动置灰，避免点了也跑不动。
-
 ### 执行前必须知道
 
 | 项 | 说明 |
@@ -162,31 +170,13 @@ gh attestation verify Win11Debloat.zip --repo Swipa5fox/Win11Debloat-zh
 - 命令行：同样要求输入 `REMOVE`，直接回车即跳过
 - 静默模式（`-Silent`）：不会弹任何提示，**必须同时传 `-AcceptDefenderRemovalRisk`**，否则这个功能会被跳过而不是悄悄执行
 
-### 脚本会先做的保护措施
-
-1. 把 `WinDefend` / `WdFilter` / `WdNisDrv` / `WdBoot` 服务键与 Defender 配置/策略键导出到 `Backups\DefenderRemoval-<时间戳>\*.reg`
-2. 尝试创建系统还原点（不保证成功，失败只警告不中止）
-3. 按「停服务 → 删计划任务 → 删服务注册 → 删驱动文件 → 删配置与外壳注册 → 删开机启动项 → 删防火墙规则 → 删目录」的顺序执行，避免留下指向已删文件的开机驱动
-4. 逐项报告没删掉的条目。Defender 的配置键和 `SecurityHealthService` 服务键的属主是 TrustedInstaller，**SYSTEM 权限也删不掉**，脚本会先把属主改成 Administrators、授予完全控制再删；这之后仍失败的才走 SYSTEM 权限的一次性计划任务重试
-
 ### 移除后自查
 
-重启后可以跑一次只读检查，它不会改动任何东西：
+重启后跑一次只读检查，不改动任何东西；有阻塞项时退出码为 1，方便写进自动化脚本：
 
 ```PowerShell
 .\Win11Debloat.ps1 -VerifyDefenderRemoval
 ```
-
-输出按「服务与驱动注册 / 注册表项 / 开机启动项 / COM 组件注册 / 驱动文件 / 程序目录 / 计划任务 / 防火墙规则 / 一致性检查」分组，末尾给出「正常 / 警告 / 失败」计数；有阻塞项时退出码为 1，方便写进自动化脚本。图形界面里的「残留检查」块是同一个数据源。
-
-### 删到一半中断了怎么办
-
-再跑一次就行。脚本会判断「主服务是否还在」和「还有没有残留」两件事：
-
-- 主服务已不在但仍有残留：进入**残留清理模式**，只处理剩下的条目，不会因为「Defender 不存在」而拒绝
-- 已经完全干净：明确报告「系统中不存在 Microsoft Defender 杀毒组件」并跳过，不会空转
-
-服务管理器可能在重启前一直显示一个 `StartType` 为空的 `SecurityHealthService` 残影，那是内存缓存，不是没删干净。
 
 ### 命令行示例
 
@@ -206,23 +196,7 @@ gh attestation verify Win11Debloat.zip --repo Swipa5fox/Win11Debloat-zh
 
 > 微软不支持客户端系统卸载 Defender，出问题别指望官方支持。这个功能只写给「清楚自己在干什么」的人。
 
-## 性能
-
-`v0.1.5.1` 实测（Build 26300，同一台机器冷启动，从双击到窗口可交互）。`v0.1.5.2` 之后各版都没碰启动路径（`v0.1.5.4` / `v0.1.5.5` 只动了打包脚本与发布脚本，`v0.1.5.6` 跟进上游 2026.12.09），数据沿用：
-
-| 指标 | 上一版 | 现在 |
-|---|---|---|
-| 首帧可交互 | 4.7 秒 | **3.7 秒** |
-| 应用列表就绪 | 4.8 秒 | **4.2 秒** |
-
-主要的四处改动：
-
-- **Defender 状态不在启动时扫了**，改为首次打开「Windows Defender」页才查。机器上 Defender 已被移除时，那一次扫描要跑满 5 秒，而启动时根本没人看那一页
-- **全部功能项的当前状态与预设状态改为首帧之后再读**，不再按住启动画面
-- **语言资源改为一次遍历建表**，不再每个键都重走一遍回退链
-- **应用列表名称列的共享宽度改为整表一次设置**，避免边加行边重算
-
-剩下这 3.7 秒花在哪：约 1 秒是 84 个脚本被逐个加载，约 1.5 秒是 WPF 解析界面文件，其余是窗口事件挂载与 100 多个功能项控件的创建。这是「纯脚本 + WPF」方案的固定成本，除非改成编译型程序，否则压不下去。
+界面里的「Windows Defender」页、脚本动手前的备份与执行顺序、删到一半中断怎么补刀、自查输出怎么读——这些细节都挪到了 [Docs/Defender-Removal.md](./Docs/Defender-Removal.md)。
 
 ## 语言与主题
 
@@ -269,6 +243,24 @@ git merge upstream/master
 **语言包以上游为准**，只把 `Console.json` 与 Defender 相关键补回去。
 
 合并完跑 `.\Tools\Run-Tests.ps1`，全绿再提交推送。注意 `Import-LanguageFile.ps1` 一旦整份换成上游版，本仓库追加的 `Get-ConsoleText` 会一起消失，控制台前几百行输出会报「找不到命令」。
+
+## 性能
+
+`v0.1.5.1` 实测（Build 26300，同一台机器冷启动，从双击到窗口可交互）。`v0.1.5.2` 之后各版都没碰启动路径（`v0.1.5.4` / `v0.1.5.5` 只动了打包脚本与发布脚本，`v0.1.5.6` 跟进上游 2026.12.09），数据沿用：
+
+| 指标 | 上一版 | 现在 |
+|---|---|---|
+| 首帧可交互 | 4.7 秒 | **3.7 秒** |
+| 应用列表就绪 | 4.8 秒 | **4.2 秒** |
+
+主要的四处改动：
+
+- **Defender 状态不在启动时扫了**，改为首次打开「Windows Defender」页才查。机器上 Defender 已被移除时，那一次扫描要跑满 5 秒，而启动时根本没人看那一页
+- **全部功能项的当前状态与预设状态改为首帧之后再读**，不再按住启动画面
+- **语言资源改为一次遍历建表**，不再每个键都重走一遍回退链
+- **应用列表名称列的共享宽度改为整表一次设置**，避免边加行边重算
+
+剩下这 3.7 秒花在哪：约 1 秒是 84 个脚本被逐个加载，约 1.5 秒是 WPF 解析界面文件，其余是窗口事件挂载与 100 多个功能项控件的创建。这是「纯脚本 + WPF」方案的固定成本，除非改成编译型程序，否则压不下去。
 
 ## Q&A
 
