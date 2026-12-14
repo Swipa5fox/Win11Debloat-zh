@@ -317,3 +317,9 @@ A：两处：**上游没有的 Defender 移除模块**、**覆盖控制台与日
 用得顺手的话，Star 给[上游仓库](https://github.com/Raphire/Win11Debloat)——真正干活的是他们；觉得 Defender 模块和中文输出有用，也欢迎给[这个仓库](https://github.com/Swipa5fox/Win11Debloat-zh)点一个。
 
 本项目遵循 [MIT 许可证](./LICENSE)，与上游一致。
+
+## Star 走势
+
+<img src="/Assets/Images/star-history.png" alt="Swipa5fox/Win11Debloat-zh 的 Star 增长曲线" width="100%">
+
+曲线由 [star-history.com](https://star-history.com/#Swipa5fox/Win11Debloat-zh&Date) 生成，记录这个仓库的 Star 累计数。
