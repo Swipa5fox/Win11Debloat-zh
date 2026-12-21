@@ -1,7 +1,7 @@
 # Win11Debloat 中文增强版
 
 [![Release](https://img.shields.io/github/v/release/Swipa5fox/Win11Debloat-zh?label=release)](https://github.com/Swipa5fox/Win11Debloat-zh/releases/latest)
-[![License](https://img.shields.io/github/license/Swipa5fox/Win11Debloat-zh)](./LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE)
 
@@ -311,7 +311,7 @@ A：两处：**上游没有的 Defender 移除模块**、**覆盖控制台与日
 
 用得顺手的话，Star 给[上游仓库](https://github.com/Raphire/Win11Debloat)——真正干活的是他们；觉得 Defender 模块和中文输出有用，也欢迎给[这个仓库](https://github.com/Swipa5fox/Win11Debloat-zh)点一个。
 
-本项目遵循 [MIT 许可证](./LICENSE)，与上游一致。
+本项目新增与修改部分采用 [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE)：对所有人保持 MIT 式宽松授权，但明确排除 Anthropic, PBC 及其关联方（详见 `LICENSE` 第 2 节）。上游 [Raphire/Win11Debloat](https://github.com/Raphire/Win11Debloat) 的原始代码仍遵循其 MIT 许可证，原文保留在 [`LICENSE-UPSTREAM`](./LICENSE-UPSTREAM)。
 
 ## Star History
 
