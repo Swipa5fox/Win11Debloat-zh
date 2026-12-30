@@ -175,6 +175,10 @@
     "FriendlyName": "Aplicativos Actipro (Code Writer)",
     "Description": "Aplicativos da Actipro, incluindo o editor de texto e código Code Writer"
   },
+  "AdobeSystemsIncorporated.AdobeCreativeCloudExpress": {
+    "FriendlyName": "Adobe Express",
+    "Description": "Aplicativo de design da Adobe para criar publicações para redes sociais, panfletos e vídeos"
+  },
   "AdobeSystemsIncorporated.AdobePhotoshopExpress": {
     "FriendlyName": "Adobe Express Photos",
     "Description": "Edite fotos, remova objetos e fundos e anote capturas de tela"
@@ -205,7 +209,7 @@
   },
   "CyberLinkMediaSuiteEssentials": {
     "FriendlyName": "CyberLink Media Suite",
-    "Description": "Pacote de software multimídia (frequentemente pré-instalado por fabricantes de OEM)"
+    "Description": "Pacote de software multimídia (frequentemente pré-instalado por fabricantes OEM)"
   },
   "DisneyMagicKingdoms": {
     "FriendlyName": "O Reino Mágico da Disney",
@@ -323,6 +327,10 @@
     "FriendlyName": "TuneIn Radio",
     "Description": "Ouça rádio ao vivo, esportes, notícias e podcasts"
   },
+  "5319275A.WhatsAppDesktop": {
+    "FriendlyName": "WhatsApp",
+    "Description": "Aplicativo de mensagens da Meta com chamadas de voz e vídeo"
+  },
   "WinZipUniversal": {
     "FriendlyName": "WinZip Universal",
     "Description": "Utilitário de compactação e extração de arquivos (versão da Plataforma Universal do Windows)"
@@ -380,7 +388,7 @@
     "Description": "Permite capturar imagens da tela, fazer anotações, salvar e compartilhar"
   },
   "Microsoft.StartExperiencesApp": {
-    "FriendlyName": "Aplicativo Start Experiences",
+    "FriendlyName": "Start Experiences App",
     "Description": "Este app dá suporte ao Meu Feed de Widgets do Windows"
   },
   "Microsoft.SurfaceHub": {
@@ -593,7 +601,7 @@
   },
   "AD2F1837.HPQuickDrop": {
     "FriendlyName": "HP QuickDrop",
-    "Description": "App de transferência de arquivos (descontinuado)"
+    "Description": "Software OEM da HP para transferência rápida de arquivos entre dispositivos (descontinuado)"
   },
   "AD2F1837.HPQuickTouch": {
     "FriendlyName": "HP QuickTouch",
@@ -637,7 +645,7 @@
   },
   "DellInc.DellSupportAssistforPCs": {
     "FriendlyName": "Dell SupportAssist",
-    "Description": "Ferramenta de suporte, diagnóstico e atualizações da OEM Dell"
+    "Description": "Ferramenta OEM da Dell para suporte, diagnóstico e atualizações"
   },
   "DellInc.DellDigitalDelivery": {
     "FriendlyName": "Dell Digital Delivery",

@@ -1,6 +1,6 @@
 <#
     .SYNOPSIS
-    Replaces the start menu layout for all user profiles.
+    Replaces the Start menu layout for all existing and future users.
 
     .DESCRIPTION
     Iterates over every existing user profile and the Default user profile,
@@ -20,7 +20,7 @@
     Replace-StartMenuForAllUsers -startMenuTemplate "C:\CustomLayout.bin"
 
     .OUTPUTS
-    System.Boolean. $true when all resolved profiles are updated or the change is previewed; otherwise $false.
+    System.Boolean. $true when all resolved profiles are updated or the change is previewed; otherwise $false. Throws when the Default profile cannot be found.
 #>
 function Replace-StartMenuForAllUsers {
     param (
@@ -30,7 +30,7 @@ function Replace-StartMenuForAllUsers {
     Write-Host (Get-ConsoleText "> Removing all pinned apps from the start menu for all users...")
 
     # Check if template bin file exists
-    if (-not (Test-Path $startMenuTemplate)) {
+    if (-not (Test-Path -LiteralPath $startMenuTemplate)) {
         Write-Host (Get-ConsoleText "Error: Unable to clear start menu, start2.bin file missing from script folder") -ForegroundColor Red
         return $false
     }
@@ -48,7 +48,7 @@ function Replace-StartMenuForAllUsers {
     }
 
     # Also replace the start menu file for the default user profile
-    $defaultStartMenuPath = Get-UserDirectory -userName "Default" -fileName "AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState" -exitIfPathNotFound $false
+    $defaultStartMenuPath = Get-UserDirectory -userName "Default" -fileName "AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState" -throwIfPathNotFound $false
 
     if ($script:Params.ContainsKey("WhatIf")) {
         Write-Host (Get-ConsoleText "[WhatIf] Replace Start Menu for Default user profile with template {0}" -FormatArgs @($startMenuTemplate)) -ForegroundColor Cyan
@@ -56,8 +56,9 @@ function Replace-StartMenuForAllUsers {
     }
 
     # Create folder if it doesn't exist
-    if (-not (Test-Path $defaultStartMenuPath)) {
+    if (-not (Test-Path -LiteralPath $defaultStartMenuPath)) {
         try {
+            Assert-ProfilePathNotRedirected -Path $defaultStartMenuPath
             New-Item $defaultStartMenuPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
             Write-Host (Get-ConsoleText "Created LocalState folder for default user profile")
         }
@@ -83,10 +84,11 @@ function Replace-StartMenuForAllUsers {
     Replaces the start menu layout for a single user.
 
     .DESCRIPTION
-    Backs up the current start2.bin file (if it exists), then copies the
-    specified template over it. When using the default template this clears
-    all pinned apps from the start menu. Validates that the template file
-    exists and has a .bin extension before proceeding.
+    Backs up the current start2.bin file (if it exists and differs from the
+    template), then copies the specified template over it. When using the
+    default template this clears all pinned apps from the start menu.
+    Validates that the template file exists and has a .bin extension before
+    proceeding.
 
     Credit: https://lazyadmin.nl/win-11/customize-windows-11-start-menu-layout/
 
@@ -114,7 +116,7 @@ function Replace-StartMenu {
     )
 
     # Check if template bin file exists
-    if (-not (Test-Path $startMenuTemplate)) {
+    if (-not (Test-Path -LiteralPath $startMenuTemplate)) {
         Write-Host (Get-ConsoleText "Error: Unable to replace start menu, template file not found") -ForegroundColor Red
         return $false
     }
@@ -131,24 +133,55 @@ function Replace-StartMenu {
         return $true
     }
 
-    $timestamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-    $backupFileName = "Win11Debloat-StartBackup-$timestamp.bak"
+    if (Test-ProfilePathRedirected -Path $startMenuBinFile) {
+        Write-Warning (Get-ConsoleText "Skipped replacing Start Menu for user {0}: its Start Menu folder is redirected by a junction or symbolic link" -FormatArgs @($userName))
+        return $false
+    }
+
     $startMenuDir = Split-Path $startMenuBinFile -Parent
-    $backupBinFile = Join-Path $startMenuDir $backupFileName
 
     try {
-        if (Test-Path $startMenuBinFile) {
-            # Backup current start menu file
-            Copy-Item -Path $startMenuBinFile -Destination $backupBinFile -Force -ErrorAction Stop
-            Write-Verbose (Get-ConsoleText "Start menu backup for user {0} saved to {1}" -FormatArgs @($userName, $backupFileName))
+        if (Test-Path -LiteralPath $startMenuBinFile) {
+            # Restore uses the newest backup, so a backup of the template itself would hide the user's own layout.
+            # A current file that cannot be read has no hash and is backed up as usual.
+            $templateHash = (Get-FileHash -LiteralPath $startMenuTemplate -ErrorAction Stop).Hash
+            $currentHash = (Get-FileHash -LiteralPath $startMenuBinFile -ErrorAction SilentlyContinue).Hash
+
+            if ($currentHash -eq $templateHash) {
+                Write-Verbose (Get-ConsoleText "Start menu for user {0} already matches the template, no backup needed" -FormatArgs @($userName))
+            }
+            else {
+                # Restore picks the newest name, so always name this backup later than the existing ones. This also
+                # keeps earlier backups from being overwritten, and holds when the clock was moved back.
+                $culture = [Globalization.CultureInfo]::InvariantCulture
+                $backupTime = Get-Date
+                foreach ($entry in (Get-ChildItem -LiteralPath $startMenuDir -Force -ErrorAction Stop)) {
+                    $existingTime = [datetime]::MinValue
+                    if ($entry.Name -match '^Win11Debloat-StartBackup-(\d{8}_\d{6})\.bak$' -and
+                        [datetime]::TryParseExact($Matches[1], 'yyyyMMdd_HHmmss', $culture, 'None', [ref]$existingTime) -and
+                        $existingTime.AddSeconds(1) -gt $backupTime) {
+                        $backupTime = $existingTime.AddSeconds(1)
+                    }
+                }
+                $backupFileName = "Win11Debloat-StartBackup-$($backupTime.ToString('yyyyMMdd_HHmmss', $culture)).bak"
+                $backupBinFile = Join-Path $startMenuDir $backupFileName
+
+                Assert-ProfilePathNotRedirected -Path $startMenuBinFile, $backupBinFile
+                Assert-StartMenuPathNotFolder -Path $startMenuBinFile, $backupBinFile
+                Copy-Item -LiteralPath $startMenuBinFile -Destination $backupBinFile -Force -ErrorAction Stop
+                Write-Verbose (Get-ConsoleText "Start menu backup for user {0} saved to {1}" -FormatArgs @($userName, $backupFileName))
+            }
         }
         else {
             Write-Host (Get-ConsoleText "Unable to find original start2.bin file for user {0}, no backup was created for this user" -FormatArgs @($userName)) -ForegroundColor Yellow
+            Assert-ProfilePathNotRedirected -Path $startMenuBinFile
             New-Item -ItemType File -Path $startMenuBinFile -Force -ErrorAction Stop | Out-Null
         }
 
         # Copy template file
-        Copy-Item -Path $startMenuTemplate -Destination $startMenuBinFile -Force -ErrorAction Stop
+        Assert-ProfilePathNotRedirected -Path $startMenuBinFile
+        Assert-StartMenuPathNotFolder -Path $startMenuBinFile
+        Copy-Item -LiteralPath $startMenuTemplate -Destination $startMenuBinFile -Force -ErrorAction Stop
     }
     catch {
         Write-Warning (Get-ConsoleText "Failed to replace Start Menu for user {0}: {1}" -FormatArgs @(${userName}, $($_.Exception.Message)))
@@ -167,6 +200,7 @@ function Replace-StartMenu {
     Resolves the path to the start2.bin file for the specified username.
     When no username is provided or the value is empty, falls back to
     the current user's local app data path via $env:LOCALAPPDATA.
+    Throws when the profile of the specified user cannot be found.
 
     .PARAMETER UserName
     The target username. Pass an empty string or omit to resolve for the current user.
@@ -186,7 +220,7 @@ function Get-StartMenuBinPathForUser {
         return "$env:LOCALAPPDATA\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState\start2.bin"
     }
 
-    return (Get-UserDirectory -userName $UserName -fileName "AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState\start2.bin" -exitIfPathNotFound $false)
+    return (Get-UserDirectory -userName $UserName -fileName "AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState\start2.bin" -throwIfPathNotFound $false)
 }
 
 <#
@@ -220,6 +254,63 @@ function Get-StartMenuUserNameFromPath {
 
 <#
     .SYNOPSIS
+    Returns the paths of the start menu backups in a LocalState folder, newest first.
+
+    .DESCRIPTION
+    Returns nothing when the folder does not exist. Throws when it cannot be
+    read, so that this is not mistaken for a folder without backups.
+#>
+function Get-StartMenuBackupFile {
+    param(
+        [Parameter(Mandatory)]
+        [string]$LocalStatePath
+    )
+
+    try {
+        # A backup of a hidden layout is hidden as well
+        $entries = @(Get-ChildItem -LiteralPath $LocalStatePath -Force -ErrorAction Stop)
+    }
+    catch [System.Management.Automation.ItemNotFoundException] {
+        return
+    }
+
+    $entries |
+        Where-Object { $_.Name -like 'Win11Debloat-StartBackup-*.bak' } |
+        Sort-Object Name -Descending |
+        ForEach-Object { $_.FullName }
+}
+
+
+<#
+    .SYNOPSIS
+    Returns the path to the start menu backup to restore for the Default profile, or $null.
+
+    .DESCRIPTION
+    Returns the newest backup that is not the bundled blank layout. Without one,
+    new profiles should get the start menu of Windows itself. A backup that is a
+    folder or a link is returned unread, so that the restore refuses it. Throws
+    when a backup cannot be compared with the blank layout.
+#>
+function Get-DefaultStartMenuBackup {
+    param(
+        [Parameter(Mandatory)]
+        [string]$LocalStatePath
+    )
+
+    foreach ($backupPath in (Get-StartMenuBackupFile -LocalStatePath $LocalStatePath)) {
+        if (-not (Test-Path -LiteralPath $backupPath -PathType Leaf) -or (Test-ProfilePathRedirected -Path $backupPath)) { return $backupPath }
+
+        $blankHash = (Get-FileHash -LiteralPath "$script:AssetsPath\Start\start2.bin" -ErrorAction Stop).Hash
+        $backupHash = (Get-FileHash -LiteralPath $backupPath -ErrorAction Stop).Hash
+        if ($backupHash -ne $blankHash) { return $backupPath }
+    }
+
+    return $null
+}
+
+
+<#
+    .SYNOPSIS
     Returns the path to the latest start menu backup file for the given scope.
 
     .DESCRIPTION
@@ -228,7 +319,8 @@ function Get-StartMenuUserNameFromPath {
     $null if no backup exists.
 
     For CurrentUser, uses $env:LOCALAPPDATA directly. For AllUsers, scans
-    every user profile.
+    every user profile, and the Default profile last. A folder that cannot be
+    read is skipped here, the restore itself reports it.
 
     .PARAMETER Scope
     The scope to check: CurrentUser or AllUsers.
@@ -248,23 +340,93 @@ function Get-StartMenuBackupPath {
 
     if ($Scope -eq 'CurrentUser') {
         $localStateDir = "$env:LOCALAPPDATA\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState"
-        $latestBackup = Get-ChildItem -Path (Join-Path $localStateDir 'Win11Debloat-StartBackup-*.bak') -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending |
-            Select-Object -First 1
-        if ($latestBackup) { return $latestBackup.FullName }
-        return $null
+        try {
+            return Get-StartMenuBackupFile -LocalStatePath $localStateDir | Select-Object -First 1
+        }
+        catch {
+            return $null
+        }
     }
     else {
         $userPathString = Get-UserDirectory -userName "*" -fileName "AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState"
-        $usersStartMenuPaths = Get-ChildItem -Path $userPathString -ErrorAction SilentlyContinue
-        foreach ($startMenuPath in $usersStartMenuPaths) {
-            $latestBackup = Get-ChildItem -Path (Join-Path $startMenuPath.FullName 'Win11Debloat-StartBackup-*.bak') -ErrorAction SilentlyContinue |
-                Sort-Object Name -Descending |
-                Select-Object -First 1
-            if ($latestBackup) { return $latestBackup.FullName }
+        try {
+            $defaultStartMenuPath = Get-UserDirectory -userName "Default" -fileName "AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState" -throwIfPathNotFound $false
         }
-        return $null
+        catch {
+            $defaultStartMenuPath = $null
+        }
+
+        $usersStartMenuPaths = Get-ChildItem -Path $userPathString -ErrorAction SilentlyContinue | Where-Object { $_.FullName -ne $defaultStartMenuPath }
+        foreach ($startMenuPath in $usersStartMenuPaths) {
+            try {
+                $latestBackup = Get-StartMenuBackupFile -LocalStatePath $startMenuPath.FullName | Select-Object -First 1
+            }
+            catch {
+                continue
+            }
+            if ($latestBackup) { return $latestBackup }
+        }
+
+        if (-not $defaultStartMenuPath) { return $null }
+        try {
+            return Get-DefaultStartMenuBackup -LocalStatePath $defaultStartMenuPath
+        }
+        catch {
+            return $null
+        }
     }
+}
+
+
+<#
+    .SYNOPSIS
+    Throws when one of the paths is a folder.
+
+    .DESCRIPTION
+    Call this directly before copying or moving a file to a path, because a
+    file that is copied or moved to a folder ends up inside that folder.
+#>
+function Assert-StartMenuPathNotFolder {
+    param(
+        [Parameter(Mandatory)]
+        [string[]]$Path
+    )
+
+    foreach ($filePath in $Path) {
+        if (Test-Path -LiteralPath $filePath -PathType Container) {
+            throw "'$filePath' is a folder instead of a file."
+        }
+    }
+}
+
+
+<#
+    .SYNOPSIS
+    Moves a start2.bin file to a safety copy in the same folder and returns the path of the copy.
+
+    .DESCRIPTION
+    The copy is named Win11Debloat-StartRestore-*.bak, so that it is never
+    found as a backup by an automatic restore. Throws when the file cannot be
+    moved or the name is already taken.
+#>
+function Move-StartMenuToSafetyCopy {
+    param(
+        [Parameter(Mandatory)]
+        [string]$StartMenuBinFile
+    )
+
+    $safetyCopyName = "Win11Debloat-StartRestore-$(Get-Date -Format 'yyyyMMdd_HHmmss').bak"
+    $safetyCopy = Join-Path (Split-Path $StartMenuBinFile -Parent) $safetyCopyName
+
+    # Moving would overwrite an earlier safety copy, or put the file inside a folder or linked folder
+    if (Test-Path -LiteralPath $safetyCopy) {
+        throw "The safety copy $safetyCopyName already exists."
+    }
+    Assert-ProfilePathNotRedirected -Path $StartMenuBinFile, $safetyCopy
+    Assert-StartMenuPathNotFolder -Path $StartMenuBinFile, $safetyCopy
+    Move-Item -LiteralPath $StartMenuBinFile -Destination $safetyCopy -Force -ErrorAction Stop
+
+    return $safetyCopy
 }
 
 
@@ -273,8 +435,9 @@ function Get-StartMenuBackupPath {
     Restores a user's start menu from a backup file.
 
     .DESCRIPTION
-    Moves the current start2.bin to a .restore.bak safety copy, then copies
-    the specified backup file into place. Returns a PSCustomObject with
+    Moves the current start2.bin to a Win11Debloat-StartRestore-*.bak safety
+    copy, then copies the specified backup file into place. When that fails,
+    the current start2.bin is put back. Returns a PSCustomObject with
     UserName, Result ($true/$false), and Message properties describing
     the outcome.
 
@@ -284,6 +447,10 @@ function Get-StartMenuBackupPath {
     .PARAMETER BackupFilePath
     Path to the backup file to restore from. If omitted, automatically
     finds the latest Win11Debloat-StartBackup-*.bak file.
+
+    .PARAMETER BackupFoundAutomatically
+    States that BackupFilePath was not chosen by the administrator, so that it
+    is checked for links like a backup this function finds itself.
 
     .EXAMPLE
     Restore-StartMenuFromBackup -StartMenuBinFile "$env:LOCALAPPDATA\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState\start2.bin"
@@ -295,25 +462,27 @@ function Restore-StartMenuFromBackup {
     param(
         [Parameter(Mandatory)]
         [string]$StartMenuBinFile,
-        [string]$BackupFilePath
+        [string]$BackupFilePath,
+        [switch]$BackupFoundAutomatically
     )
 
     $userName = Get-StartMenuUserNameFromPath -StartMenuBinFile $StartMenuBinFile
-    $backupBinFile = if ([string]::IsNullOrWhiteSpace($BackupFilePath)) {
-        # Auto-detect latest backup in the same folder as the start2.bin
-        $startMenuDir = Split-Path $StartMenuBinFile -Parent
-        $latestBackup = Get-ChildItem -Path (Join-Path $startMenuDir 'Win11Debloat-StartBackup-*.bak') -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending |
-            Select-Object -First 1
-
-        if ($latestBackup) { $latestBackup.FullName } else { $null }
+    $backupBinFile = $BackupFilePath
+    $checkBackupForLinks = $BackupFoundAutomatically.IsPresent
+    if ([string]::IsNullOrWhiteSpace($BackupFilePath)) {
+        $checkBackupForLinks = $true
+        try {
+            # Auto-detect latest backup in the same folder as the start2.bin
+            $backupBinFile = Get-StartMenuBackupFile -LocalStatePath (Split-Path $StartMenuBinFile -Parent) | Select-Object -First 1
+        }
+        catch {
+            return [PSCustomObject]@{
+                UserName = $userName
+                Result = $false
+                Message = Get-Translation -Key 'StartMenuRestoreFailedForUser' -FormatArgs @($userName, $_.Exception.Message)
+            }
+        }
     }
-    else {
-        $BackupFilePath
-    }
-    $restoreTimestamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-    $restoreBackupFileName = "Win11Debloat-StartRestore-$restoreTimestamp.bak"
-    $currentBinBackup = Join-Path (Split-Path $StartMenuBinFile -Parent) $restoreBackupFileName
 
     if ([string]::IsNullOrWhiteSpace($backupBinFile)) {
         return [PSCustomObject]@{
@@ -340,12 +509,38 @@ function Restore-StartMenuFromBackup {
         }
     }
 
+    if (Test-ProfilePathRedirected -Path $StartMenuBinFile) {
+        return [PSCustomObject]@{
+            UserName = $userName
+            Result = $false
+            Message = Get-Translation -Key 'StartMenuRestoreFailedForUser' -FormatArgs @($userName, 'the Start Menu folder is redirected by a junction or symbolic link')
+        }
+    }
+
+    # The automatically found backup is in a folder the user can write to, so it can itself be a link to
+    # a file only administrators can read. An explicitly chosen backup may lie outside any profile and
+    # is the administrator's own choice. Neither may be a folder.
+    if (-not (Test-Path -LiteralPath $backupBinFile -PathType Leaf) -or
+        ($checkBackupForLinks -and (Test-ProfilePathRedirected -Path $backupBinFile))) {
+        return [PSCustomObject]@{
+            UserName = $userName
+            Result = $false
+            Message = Get-Translation -Key 'StartMenuBackupNotVerifiedForUser' -FormatArgs @($userName)
+        }
+    }
+
+    $safetyCopy = $null
     try {
         if (Test-Path -LiteralPath $StartMenuBinFile) {
-            Move-Item -Path $StartMenuBinFile -Destination $currentBinBackup -Force
+            $safetyCopy = Move-StartMenuToSafetyCopy -StartMenuBinFile $StartMenuBinFile
         }
 
-        Copy-Item -Path $backupBinFile -Destination $StartMenuBinFile -Force
+        Assert-ProfilePathNotRedirected -Path $StartMenuBinFile
+        if ($checkBackupForLinks) { Assert-ProfilePathNotRedirected -Path $backupBinFile }
+        Assert-StartMenuPathNotFolder -Path $StartMenuBinFile, $backupBinFile
+
+        # Literal, so that a name with [ ] cannot copy another file than the one checked above
+        Copy-Item -LiteralPath $backupBinFile -Destination $StartMenuBinFile -Force -ErrorAction Stop
         return [PSCustomObject]@{
             UserName = $userName
             Result = $true
@@ -353,10 +548,22 @@ function Restore-StartMenuFromBackup {
         }
     }
     catch {
+        $failure = $_.Exception.Message
+        if ($safetyCopy) {
+            try {
+                Assert-ProfilePathNotRedirected -Path $StartMenuBinFile, $safetyCopy
+                Assert-StartMenuPathNotFolder -Path $StartMenuBinFile
+                Move-Item -LiteralPath $safetyCopy -Destination $StartMenuBinFile -Force -ErrorAction Stop
+            }
+            catch {
+                $failure += " (the previous layout is kept in $(Split-Path $safetyCopy -Leaf))"
+            }
+        }
+
         return [PSCustomObject]@{
             UserName = $userName
             Result = $false
-            Message = Get-Translation -Key 'StartMenuRestoreFailedForUser' -FormatArgs @($userName, $_.Exception.Message)
+            Message = Get-Translation -Key 'StartMenuRestoreFailedForUser' -FormatArgs @($userName, $failure)
         }
     }
 }
@@ -398,10 +605,12 @@ function Restore-StartMenu {
 
     .DESCRIPTION
     Iterates over every existing user profile and restores each user's
-    start2.bin from the latest backup in their LocalState folder. For the
-    Default user profile, removes the start2.bin file (which was previously
-    copied from a template) so that new profiles revert to the system
-    default start menu.
+    start2.bin from the latest backup in their LocalState folder. The Default
+    user profile is restored from its own backup as well. When it has none, or
+    when BackupFilePath is given, its start2.bin file is moved to a
+    Win11Debloat-StartRestore-*.bak safety copy instead, so that new profiles
+    revert to the system default start menu. It is left alone when its backups
+    cannot be read or the given backup file is not valid.
 
     .PARAMETER BackupFilePath
     Path to the backup file to restore from. If omitted, automatically
@@ -420,19 +629,53 @@ function Restore-StartMenuForAllUsers {
     )
 
     $userPathString = Get-UserDirectory -userName "*" -fileName "AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState"
-    $usersStartMenuPaths = Get-ChildItem -Path $userPathString -ErrorAction SilentlyContinue
     $results = @()
+    $defaultFailure = $null
+    $defaultBackup = $null
 
     Write-Host (Get-ConsoleText "Restoring start menu for all users from backup...")
 
+    try {
+        $defaultStartMenuPath = Get-UserDirectory -userName "Default" -fileName "AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState" -throwIfPathNotFound $false
+    }
+    catch {
+        # The other users can still be restored
+        $defaultStartMenuPath = $null
+        $defaultFailure = Get-Translation -Key 'StartMenuRestoreFailedForUser' -FormatArgs @('Default', $_.Exception.Message)
+    }
+
+    # The Default profile is handled separately below, also when its folder is not hidden
+    $usersStartMenuPaths = Get-ChildItem -Path $userPathString -ErrorAction SilentlyContinue | Where-Object { $_.FullName -ne $defaultStartMenuPath }
     foreach ($startMenuPath in $usersStartMenuPaths) {
         $startMenuBinFile = Join-Path $startMenuPath.FullName 'start2.bin'
         $results += Restore-StartMenuFromBackup -StartMenuBinFile $startMenuBinFile -BackupFilePath $BackupFilePath
     }
 
-    $defaultStartMenuPath = Get-UserDirectory -userName "Default" -fileName "AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState" -exitIfPathNotFound $false
+    if (-not $defaultFailure) {
+        if ([string]::IsNullOrWhiteSpace($BackupFilePath)) {
+            try {
+                $defaultBackup = Get-DefaultStartMenuBackup -LocalStatePath $defaultStartMenuPath
+            }
+            catch {
+                $defaultFailure = Get-Translation -Key 'StartMenuRestoreFailedForUser' -FormatArgs @('Default', $_.Exception.Message)
+            }
+        }
+        elseif (-not (Test-Path -LiteralPath $BackupFilePath -PathType Leaf)) {
+            $defaultFailure = Get-Translation -Key 'StartMenuBackupNotVerifiedForUser' -FormatArgs @('Default')
+        }
+    }
 
-    if (Test-Path $defaultStartMenuPath) {
+    if ($defaultFailure) {
+        $results += [PSCustomObject]@{
+            UserName = 'Default'
+            Result   = $false
+            Message  = $defaultFailure
+        }
+    }
+    elseif ($defaultBackup) {
+        $results += Restore-StartMenuFromBackup -StartMenuBinFile (Join-Path $defaultStartMenuPath 'start2.bin') -BackupFilePath $defaultBackup -BackupFoundAutomatically
+    }
+    elseif (Test-Path -LiteralPath $defaultStartMenuPath) {
         $defaultStartMenuBinFile = Join-Path $defaultStartMenuPath 'start2.bin'
         if (Test-Path -LiteralPath $defaultStartMenuBinFile) {
             if ($script:Params.ContainsKey("WhatIf")) {
@@ -443,9 +686,18 @@ function Restore-StartMenuForAllUsers {
                     Message  = Get-Translation -Key 'StartMenuWhatIfRemovedDefaultProfile'
                 }
             }
+            elseif (Test-ProfilePathRedirected -Path $defaultStartMenuBinFile) {
+                $results += [PSCustomObject]@{
+                    UserName = 'Default'
+                    Result   = $false
+                    Message  = Get-Translation -Key 'StartMenuRemoveFailedDefaultProfile' -FormatArgs @('the Start Menu folder is redirected by a junction or symbolic link')
+                }
+            }
             else {
                 try {
-                    Remove-Item -LiteralPath $defaultStartMenuBinFile -Force
+                    # Without a backup, this layout may come from the PC maker or an administrator, so keep a copy
+                    $safetyCopy = Move-StartMenuToSafetyCopy -StartMenuBinFile $defaultStartMenuBinFile
+                    Write-Host (Get-ConsoleText "The previous start menu layout of the default user profile is kept in {0}" -FormatArgs @($safetyCopy))
                     $results += [PSCustomObject]@{
                         UserName = 'Default'
                         Result   = $true

@@ -239,13 +239,16 @@ function Test-TweakOptionalFeatureEnabled {
 
 <#
     .SYNOPSIS
-        Tests whether a feature's registry operations currently match the live registry.
+        Tests whether a feature matches the current system state.
 
     .DESCRIPTION
-        Returns $true when ALL operations in the apply .reg file match current system
-        state. Returns $false if the feature has no RegistryKey, the reg file is
-        missing, or any operation mismatches. Special-cased features (Widgets, Store
-        suggestions, Windows Sandbox, WSL) bypass .reg checking entirely.
+        Num Lock and the Sticky Keys shortcut use Test-KeyboardFlags.
+        Widgets, Windows Sandbox and WSL also use feature-specific checks.
+        Store suggestions count as disabled when store.db is blocked or
+        when the registry setting matches.
+
+        Other features return $true only when RegistryKey points to a readable
+        apply .reg file with at least one operation and all operations match.
 
     .PARAMETER FeatureId
         The feature identifier to test.
@@ -264,6 +267,12 @@ function Test-FeatureApplied {
     $feature = $script:Features[$FeatureId]
 
     switch ($FeatureId) {
+        { $_ -in @('EnableNumLock', 'DisableNumLock') } {
+            return (Test-KeyboardFlags -Feature $feature -Mask 2 -Enabled ($FeatureId -eq 'EnableNumLock'))
+        }
+        'DisableStickyKeys' {
+            return (Test-KeyboardFlags -Feature $feature -Mask 4 -Enabled $false -RequireExisting)
+        }
         'DisableWidgets' {
             # Widgets packages cannot be reinstalled automatically, so we treat their
             # absence as the applied state (checked) and presence as not-yet-applied.
@@ -274,13 +283,16 @@ function Test-FeatureApplied {
             return (Test-AppxPackagesAbsentForAllUsers -AppIds (Get-WidgetsAppIds))
         }
         'DisableStoreSearchSuggestions' {
-            if ($script:Params.ContainsKey('Sysprep')) {
-                return (Test-StoreSearchSuggestionsDisabledForAllUsers)
+            # The store.db block alone still works with older Store versions. Newer ones remove that file,
+            # so without a block the registry comparison below decides.
+            $isBlocked = if ($script:Params.ContainsKey('Sysprep')) {
+                Test-StoreSearchSuggestionsDisabledForAllUsers
+            }
+            else {
+                Test-StoreSearchSuggestionsDisabled -StoreAppsDatabase (Get-StoreAppsDatabasePathForUser -UserName (Get-TargetProfileName))
             }
 
-            $storeDbPath = Get-StoreAppsDatabasePathForUser -UserName (Get-UserName)
-
-            return (Test-StoreSearchSuggestionsDisabled -StoreAppsDatabase $storeDbPath)
+            if ($isBlocked) { return $true }
         }
         'EnableWindowsSandbox' {
             return (Test-TweakOptionalFeatureEnabled -FeatureName 'Containers-DisposableClientVM' -ProbeResults $ProbeResults)

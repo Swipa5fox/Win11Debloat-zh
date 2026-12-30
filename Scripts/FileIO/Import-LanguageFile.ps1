@@ -43,12 +43,17 @@ function Resolve-LanguageFolder {
     )
 
     $exactPath = Join-Path $LanguagesPath $LanguageCode
-    if (Test-Path $exactPath -PathType Container) {
+    if (Test-Path -LiteralPath $exactPath -PathType Container) {
         return $LanguageCode
     }
 
     $languagePrefix = ($LanguageCode -split '-')[0]
-    $prefixMatch = Get-ChildItem -Path $LanguagesPath -Directory -Filter "$languagePrefix-*" -ErrorAction SilentlyContinue | Select-Object -First 1
+    # The filter below would read * and ? as wildcards and match an unrelated language
+    if ($languagePrefix -match '[*?]') { return 'en-US' }
+
+    # Hong Kong and Macau use Traditional Chinese, but the first zh-* folder is Simplified
+    $folderFilter = if ($LanguageCode -match '^zh-(Hant|HK|MO)\b') { 'zh-TW' } else { "$languagePrefix-*" }
+    $prefixMatch = Get-ChildItem -LiteralPath $LanguagesPath -Directory -Filter $folderFilter -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($prefixMatch) {
         return $prefixMatch.Name
     }
@@ -77,7 +82,8 @@ function Import-LanguageContent {
     # Console.json is optional and not part of the required catalog list: only this fork ships one, so a
     # language folder without it has to load anyway. Get-ConsoleText falls back to the English source
     # text when the section is missing or lacks the key.
-    $console = Import-JsonFile -filePath (Join-Path $folderPath 'Console.json') -optionalFile
+    $consolePath = Join-Path $folderPath 'Console.json'
+    $console = if ([System.IO.File]::Exists($consolePath)) { Import-JsonFile -filePath $consolePath -optionalFile } else { $null }
 
     return [PSCustomObject]@{
         LanguageCode = $LanguageFolder
@@ -159,7 +165,7 @@ function Get-PluralCategory {
         # defines 'many' for whole multiples of 1,000,000, but it is deliberately not
         # returned here: the catalogs ship no '_many' variants, and a category with no
         # matching key falls through to the bare key (which does not exist) rather than
-        # to '_other', so returning 'many' would print the raw key name at that count.
+        # to '_other', so returning 'many' would show the English text at that count.
         'fr' {
             if ($Count -le 1) {
                 return 'one'
@@ -194,6 +200,32 @@ function Get-PluralCategory {
         'vi' {
             return 'other'
         }
+        # Hungarian CLDR rule: 'one' for exactly 1, 'other' for every remaining count.
+        # Same split as English, listed explicitly so the rule is documented per language.
+        'hu' {
+            if ($Count -eq 1) {
+                return 'one'
+            }
+
+            return 'other'
+        }
+        # Ukrainian CLDR rule for whole numbers: 'one' for counts ending in 1 (except 11),
+        # 'few' for counts ending in 2-4 (except 12-14), 'many' for every other count.
+        'uk' {
+            $n = [Math]::Abs($Count)
+            $mod10 = $n % 10
+            $mod100 = $n % 100
+
+            if ($mod10 -eq 1 -and $mod100 -ne 11) {
+                return 'one'
+            }
+
+            if ($mod10 -in 2..4 -and $mod100 -notin 12..14) {
+                return 'few'
+            }
+
+            return 'many'
+        }
         # English CLDR rule: singular only for exactly 1, plural otherwise. Also correct for Dutch/German.
         default {
             if ($Count -eq 1) {
@@ -219,56 +251,13 @@ function Get-LanguageFallbackChain {
 
 <#
     .SYNOPSIS
-        Finds the named section object (Chrome, Features, UiGroups, Categories, or Apps) that owns a key.
-
-    .DESCRIPTION
-        A FeatureId, GroupId, and CategoryId aren't guaranteed to be disjoint (Config/Features.json
-        can and does reuse the same string as both a GroupId and a FeatureId), so the default search
-        order below is only a fallback for callers who don't know which section their key belongs to.
-        Pass -Section to look in exactly one section instead of guessing from the order.
-#>
-function Find-TranslationSection {
-    param(
-        [Parameter(Mandatory)]
-        [object]$Lang,
-        [Parameter(Mandatory)]
-        [string]$Key,
-        [ValidateSet('', 'Chrome', 'Features', 'UiGroups', 'Categories', 'Apps')]
-        [string]$Section = ''
-    )
-
-    if ($Section) {
-        $sectionObject = $Lang.$Section
-        if ($sectionObject -and $sectionObject.PSObject.Properties[$Key]) {
-            return $sectionObject
-        }
-        return $null
-    }
-
-    foreach ($sectionName in 'Chrome', 'Features', 'UiGroups', 'Categories', 'Apps') {
-        $sectionObject = $Lang.$sectionName
-        if ($sectionObject -and $sectionObject.PSObject.Properties[$Key]) {
-            return $sectionObject
-        }
-    }
-
-    return $null
-}
-
-<#
-    .SYNOPSIS
         Looks up a translated value from the active language, falling back to en-US, then to the key itself.
 
     .DESCRIPTION
-        Chrome.json keys are flat strings, so -Field is omitted for those. Features/UiGroups/Categories/Apps
-        keys (FeatureId/GroupId/CategoryId/AppId) resolve to an object, so -Field picks the property on it
-        (Label, ToolTip, ApplyText, UndoLabel, ApplyUndoText for Features/UiGroups/Categories;
-        FriendlyName, Description for Apps). One generic lookup covers every section instead of a
-        separate function per section.
-
-        A FeatureId and a GroupId aren't guaranteed to be distinct strings, so pass -Section
-        ('Features', 'UiGroups', 'Categories', or 'Apps') whenever the caller knows which one it
-        means, rather than relying on Find-TranslationSection's search order to guess correctly.
+        Chrome keys are flat strings, so -Section and -Field are omitted for those. Keys in the other
+        sections (FeatureId/GroupId/CategoryId/AppId) resolve to an object, so -Field picks the property
+        on it (Label, ToolTip, ApplyText, UndoLabel, ApplyUndoText for Features/UiGroups/Categories;
+        FriendlyName, Description for Apps).
 
         When -Count is supplied, tries the plural-suffixed key ("$Key`_$category") before the bare key,
         so callers don't need to add a plural variant for every string, only the ones that need one.
@@ -279,51 +268,37 @@ function Get-Translation {
     param(
         [Parameter(Mandatory)]
         [string]$Key,
-        [string]$Field = $null,
+        [string]$Field,
         [object]$Lang = $script:Lang,
-        [Nullable[int]]$Count = $null,
-        [object[]]$FormatArgs = $null,
-        [ValidateSet('', 'Chrome', 'Features', 'UiGroups', 'Categories', 'Apps')]
-        [string]$Section = ''
+        [Nullable[int]]$Count,
+        [object[]]$FormatArgs,
+        [ValidateSet('Chrome', 'Features', 'UiGroups', 'Categories', 'Apps')]
+        [string]$Section = 'Chrome'
     )
 
-    if (-not $Lang) {
-        return $Key
-    }
-
-    $lookupKeys = @($Key)
-    if ($null -ne $Count) {
-        $category = Get-PluralCategory -LanguageCode $Lang.LanguageCode -Count $Count
-        $lookupKeys = @("${Key}_$category", $Key)
-    }
-
     $resolved = $Key
-    :langLoop foreach ($candidateLang in (Get-LanguageFallbackChain -Lang $Lang)) {
-        foreach ($lookupKey in $lookupKeys) {
-            $sectionObject = Find-TranslationSection -Lang $candidateLang -Key $lookupKey -Section $Section
-            if (-not $sectionObject) { continue }
+    :language foreach ($language in $Lang, $Lang.Fallback) {
+        $catalog = $language.$Section
+        if (-not $catalog) { continue }
 
-            $entry = $sectionObject.$lookupKey
-            if ($Field) {
-                if ($entry.PSObject.Properties[$Field]) {
-                    $resolved = [string]$entry.$Field
-                    break langLoop
-                }
-                continue
+        # Each language has its own plural rule, so the fallback needs its own suffix.
+        $names = if ($null -ne $Count) { "${Key}_$(Get-PluralCategory -LanguageCode $language.LanguageCode -Count $Count)", $Key } else { $Key }
+        foreach ($name in $names) {
+            $entry = $catalog.PSObject.Properties[$name]
+            if ($entry -and $Field) { $entry = $entry.Value.PSObject.Properties[$Field] }
+            if ($entry) {
+                $resolved = [string]$entry.Value
+                break language
             }
-
-            $resolved = [string]$entry
-            break langLoop
         }
     }
 
-    if ($null -ne $FormatArgs -and $FormatArgs.Count -gt 0) {
+    if ($FormatArgs.Count -gt 0) {
         try {
             return $resolved -f $FormatArgs
         }
         catch {
             Write-Warning "Translation '$Key' has a placeholder mismatch with its format arguments: $($_.Exception.Message)"
-            return $resolved
         }
     }
 
@@ -375,8 +350,8 @@ function Get-GroupValueTranslation {
         Chrome.json keys are already flat and are used as-is. Features/UiGroups/Categories/Apps
         keys are one level deeper (EntryId -> {Field: value}), so each field becomes its own
         "Section.EntryId.Field" path (e.g. "Features.DisableTelemetry.Label"). UiGroups' nested
-        Values map becomes "UiGroups.GroupId.Values.FeatureId". Used by Test-LanguageKeyCoverage
-        to diff one language's key set against another's.
+        Values map becomes "UiGroups.GroupId.Values.FeatureId". Used by Get-LanguageKeyReport in
+        Tools to diff one language's key set against another's.
 #>
 function Get-LanguageKeyPaths {
     param(
@@ -421,53 +396,6 @@ function Get-LanguageKeyPaths {
     }
 
     return @($paths | Sort-Object -Unique)
-}
-
-<#
-    .SYNOPSIS
-        Diffs a language's key set against a baseline language, reporting missing and extra keys.
-
-    .DESCRIPTION
-        Loads both languages fresh from disk (independent of any already-cached $script:Lang),
-        flattens each with Get-LanguageKeyPaths, and compares the two sets. Intended to run
-        against en-US as the baseline; useful today (catches a key present in one en-US file but
-        not another) and becomes the real translation-completeness check once non-English
-        language folders are contributed.
-
-    .OUTPUTS
-        PSCustomObject with ResolvedLanguageCode (the folder actually compared, after the same
-        exact/prefix/en-US resolution Import-LanguageFile applies), MissingKeys (present in
-        Baseline, absent from LanguageCode), and ExtraKeys (present in LanguageCode, absent from
-        Baseline) properties, the latter two sorted arrays.
-#>
-function Test-LanguageKeyCoverage {
-    param(
-        [Parameter(Mandatory)]
-        [string]$LanguageCode,
-        [string]$BaselineLanguageCode = 'en-US',
-        [string]$LanguagesPath = $script:LanguagesPath
-    )
-
-    $resolvedLanguageCode = Resolve-LanguageFolder -LanguageCode $LanguageCode -LanguagesPath $LanguagesPath
-    $baseline = Import-LanguageContent -LanguageFolder $BaselineLanguageCode -LanguagesPath $LanguagesPath
-    $target = Import-LanguageContent -LanguageFolder $resolvedLanguageCode -LanguagesPath $LanguagesPath
-
-    if (-not $baseline -or -not $target) {
-        Write-Error "Unable to load language content for coverage comparison ('$BaselineLanguageCode' vs '$resolvedLanguageCode')."
-        return $null
-    }
-
-    $baselineKeys = [System.Collections.Generic.HashSet[string]]::new([string[]](Get-LanguageKeyPaths -Lang $baseline))
-    $targetKeys = [System.Collections.Generic.HashSet[string]]::new([string[]](Get-LanguageKeyPaths -Lang $target))
-
-    $missingKeys = @($baselineKeys | Where-Object { -not $targetKeys.Contains($_) } | Sort-Object)
-    $extraKeys = @($targetKeys | Where-Object { -not $baselineKeys.Contains($_) } | Sort-Object)
-
-    return [PSCustomObject]@{
-        ResolvedLanguageCode = $resolvedLanguageCode
-        MissingKeys          = $missingKeys
-        ExtraKeys            = $extraKeys
-    }
 }
 
 <#
@@ -629,7 +557,7 @@ function Get-ConsoleFallbackLanguage {
 
             $script:ConsoleFallbackLanguage = [PSCustomObject]@{
                 LanguageCode = $resolved
-                Console      = if (Test-Path -LiteralPath $consolePath) { Import-JsonFile -filePath $consolePath } else { $null }
+                Console      = if ([System.IO.File]::Exists($consolePath)) { Import-JsonFile -filePath $consolePath } else { $null }
             }
         }
     }

@@ -22,35 +22,42 @@
     },
     "DisableTelemetry": {
       "Label": "Disable telemetry, tracking & targeted ads",
-      "ToolTip": "This setting disables telemetry, diagnostic data collection, activity history, app-launch tracking, targeted ads and more. It limits the data that is sent to Microsoft about your device and usage. If you are a Windows Insider, updates may be blocked until optional diagnostic data collection is turned back on.",
+      "ToolTip": "This setting disables telemetry, diagnostic data collection, Windows Error Reporting, activity history, app-launch tracking, targeted ads and more. It limits the data that is sent to Microsoft about your device and usage. If you are a Windows Insider, updates may be blocked until optional diagnostic data collection is turned back on. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling telemetry and diagnostic data collection",
       "UndoLabel": "Enable telemetry, tracking & targeted ads",
       "ApplyUndoText": "Enabling telemetry and diagnostic data collection"
     },
+    "DisableDefenderSampleSubmission": {
+      "Label": "Disable Defender's automatic submission of suspicious files",
+      "ToolTip": "This will disable 'Automatic sample submission' in Windows Security, stopping Microsoft Defender from automatically sending suspicious files to Microsoft for analysis. Warning: this reduces Defender's protection, as it also disables 'Block at First Sight', which blocks new malware within seconds. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
+      "ApplyText": "Disabling Defender's automatic submission of suspicious files (this also disables Block at First Sight)",
+      "UndoLabel": "Enable Defender's automatic submission of suspicious files",
+      "ApplyUndoText": "Restoring Defender's automatic submission of suspicious files"
+    },
     "DisableSuggestions": {
       "Label": "Disable tips, tricks & suggested content throughout Windows",
-      "ToolTip": "This setting removes many annoying distractions from Windows. This includes things like notifications, reminders, ads and other interruptions. It also prevents automated installation of suggested apps.",
+      "ToolTip": "This setting removes many annoying distractions from Windows. This includes things like notifications, reminders, ads and other interruptions. It also prevents automated installation of suggested apps. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling tips, tricks, suggestions and ads throughout Windows",
       "UndoLabel": "Enable tips, tricks & suggested content throughout Windows",
       "ApplyUndoText": "Enabling tips, tricks, suggestions and ads throughout Windows"
     },
     "DisableNotifications": {
       "Label": "Disable Windows system and app notifications",
-      "ToolTip": "Disables native Windows system and app notifications, this includes notifications from apps like Discord, WhatsApp, Teams, and Slack.",
+      "ToolTip": "Disables native Windows system and app notifications. This includes notifications from apps like Discord, WhatsApp, Teams and Slack.",
       "ApplyText": "Disabling Windows notifications and reminders",
       "UndoLabel": "Enable Windows notifications and reminders",
       "ApplyUndoText": "Enabling Windows notifications and reminders"
     },
     "DisableLocationServices": {
       "Label": "Disable Windows location services & app location access",
-      "ToolTip": "This will turn off Windows Location Services and deny apps access to your location. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will turn off Windows Location Services and deny apps access to your location. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling Windows location services and app location access",
       "UndoLabel": "Enable Windows location services & app location access",
       "ApplyUndoText": "Enabling Windows location services and app location access"
     },
     "DisableFindMyDevice": {
       "Label": "Disable Find My Device location tracking",
-      "ToolTip": "This will turn off the 'Find My Device' feature, which periodically sends your device's location to Microsoft. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will turn off the 'Find My Device' feature, which periodically sends your device's location to Microsoft. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling Find My Device location tracking",
       "UndoLabel": "Enable Find My Device location tracking",
       "ApplyUndoText": "Enabling Find My Device location tracking"
@@ -69,7 +76,7 @@
     },
     "DisableDesktopSpotlight": {
       "Label": "Disable Windows spotlight desktop background",
-      "ToolTip": "Turns off Windows spotlight for the desktop background, which displays rotating images and may show tips and fun facts. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "Turns off Windows spotlight for the desktop background, which displays rotating images and may show tips and fun facts. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling the Windows spotlight desktop background",
       "UndoLabel": "Enable Windows spotlight desktop background",
       "ApplyUndoText": "Restoring the Windows spotlight desktop background and shortcut"
@@ -82,22 +89,36 @@
       "ApplyUndoText": "Showing the Windows spotlight 'Learn about this picture' desktop shortcut"
     },
     "DisableEdgeAds": {
-      "Label": "Disable ads, suggestions and newsfeed in Edge",
-      "ToolTip": "This will turn off various distractions from Microsoft Edge such as ads, suggestions and the MSN news feed. This feature uses policies, which will lock down certain settings.",
+      "Label": "Disable ads, suggestions and newsfeed in Microsoft Edge",
+      "ToolTip": "This will turn off various distractions from Microsoft Edge such as ads, suggestions and the MSN news feed. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling ads, suggestions and the MSN news feed in Microsoft Edge",
-      "UndoLabel": "Enable ads, suggestions and newsfeed in Edge",
+      "UndoLabel": "Enable ads, suggestions and newsfeed in Microsoft Edge",
       "ApplyUndoText": "Enabling ads, suggestions and the MSN news feed in Microsoft Edge"
+    },
+    "DisableBackgroundApps": {
+      "Label": "Disable background activity for Microsoft Store apps",
+      "ToolTip": "Stops Microsoft Store apps from running in the background. Traditional desktop programs are not affected. Apps such as Phone Link and messaging apps may stop syncing or showing notifications. Per-app background settings may be unavailable while this is enabled.",
+      "ApplyText": "Disabling background activity for Microsoft Store apps",
+      "UndoLabel": "Enable background activity for Microsoft Store apps",
+      "ApplyUndoText": "Enabling background activity for Microsoft Store apps"
     },
     "DisableCopilot": {
       "Label": "Disable Microsoft Copilot",
-      "ToolTip": "This will disable and uninstall Microsoft Copilot, Windows' built-in AI assistant.",
+      "ToolTip": "This will disable Microsoft Copilot, Windows' built-in AI assistant, and uninstall it for all users. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling Microsoft Copilot",
       "UndoLabel": "Enable Microsoft Copilot",
       "ApplyUndoText": "Enabling Microsoft Copilot"
     },
+    "DisableOfficeCopilot": {
+      "Label": "Disable Copilot in Word, Excel, PowerPoint & OneNote",
+      "ToolTip": "This will disable the built-in Copilot AI assistant in Word, Excel, PowerPoint and OneNote. You can turn it back on in each app's options. Outlook is not affected.",
+      "ApplyText": "Disabling Copilot in Word, Excel, PowerPoint & OneNote",
+      "UndoLabel": "Enable Copilot in Word, Excel, PowerPoint & OneNote",
+      "ApplyUndoText": "Enabling Copilot in Word, Excel, PowerPoint & OneNote"
+    },
     "DisableRecall": {
       "Label": "Disable Windows Recall",
-      "ToolTip": "This will disable Windows Recall, an AI-powered feature that provides quick access to recently used files, apps and activities. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will disable Windows Recall, an AI-powered feature that saves snapshots of your screen so you can search your past activity. Any saved snapshots are deleted. This also turns off Click to Do, which suggests actions for text and images on your screen. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling Windows Recall",
       "UndoLabel": "Enable Windows Recall",
       "ApplyUndoText": "Enabling Windows Recall"
@@ -111,7 +132,7 @@
     },
     "DisableDVR": {
       "Label": "Disable Xbox game/screen recording",
-      "ToolTip": "This will disable the Xbox game/screen recording features included with the Game Bar app. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will disable the Xbox game/screen recording features included with the Game Bar app. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling Xbox game/screen recording",
       "UndoLabel": "Enable Xbox game/screen recording",
       "ApplyUndoText": "Enabling Xbox game/screen recording"
@@ -141,14 +162,14 @@
     },
     "DisableStartRecommended": {
       "Label": "Hide recommended section in the start menu",
-      "ToolTip": "This will hide the recommended section in the start menu, which shows recently added apps, recently opened files and app recommendations. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will hide the recommended section in the start menu, which shows recently added apps, recently opened files and app recommendations. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling the start menu recommended section",
       "UndoLabel": "Show recommended section in the start menu",
       "ApplyUndoText": "Enabling the start menu recommended section"
     },
     "DisableStartAllApps": {
       "Label": "Hide 'All Apps' section in the start menu",
-      "ToolTip": "This will hide the 'All Apps' section in the start menu, which shows all installed apps. WARNING: Hiding this section may make it harder to find installed apps on your system. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will hide the 'All Apps' section in the start menu, which shows all installed apps. WARNING: Hiding this section may make it harder to find installed apps on your system. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling the 'All Apps' section in the start menu",
       "UndoLabel": "Show 'All Apps' section in the start menu",
       "ApplyUndoText": "Enabling the 'All Apps' section in the start menu"
@@ -160,12 +181,26 @@
       "UndoLabel": "Enable Phone Link integration in the start menu",
       "ApplyUndoText": "Enabling the Phone Link mobile devices integration in the start menu"
     },
+    "HideStartUserInformation": {
+      "Label": "Hide your name and profile picture in the start menu",
+      "ToolTip": "This will replace your name and profile picture in the start menu with a generic icon. Your account details are still shown when you click it.",
+      "ApplyText": "Hiding your name and profile picture in the start menu",
+      "UndoLabel": "Show your name and profile picture in the start menu",
+      "ApplyUndoText": "Showing your name and profile picture in the start menu"
+    },
     "DisableBing": {
       "Label": "Disable Bing web search & Copilot integration in search",
-      "ToolTip": "This will turn off Bing web search results and Copilot integration in the Windows search experience. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will turn off Bing web search results and Copilot integration in Windows search. It also removes the Bing Search app for all users. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling Bing web search & Copilot integration in Windows search",
       "UndoLabel": "Enable Bing web search & Copilot integration in search",
       "ApplyUndoText": "Enabling Bing web search & Copilot integration in Windows search"
+    },
+    "DisableCloudSearch": {
+      "Label": "Disable cloud content in Windows Search",
+      "ToolTip": "This will stop Windows search from searching cloud sources linked to your Microsoft account or your work or school account, such as OneDrive and SharePoint. It does not change OneDrive sync. This setting applies to all users. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
+      "ApplyText": "Disabling cloud content in Windows Search",
+      "UndoLabel": "Allow cloud content in Windows Search",
+      "ApplyUndoText": "Allowing cloud content in Windows Search"
     },
     "DisableStoreSearchSuggestions": {
       "Label": "Disable Microsoft Store app suggestions in search",
@@ -182,43 +217,43 @@
       "ApplyUndoText": "Restoring default Windows search behavior"
     },
     "DisableSettings365Ads": {
-      "Label": "Hide Microsoft 365 Copilot ads in Settings Home",
-      "ToolTip": "This will turn off the Microsoft 365 Copilot ads that appear in the Settings Home page.",
-      "ApplyText": "Disabling Microsoft 365 Copilot ads in Settings Home",
-      "UndoLabel": "Show Microsoft 365 Copilot ads in Settings Home",
-      "ApplyUndoText": "Enabling Microsoft 365 Copilot ads in Settings Home"
+      "Label": "Hide Microsoft 365 Copilot ads on the Settings 'Home' page",
+      "ToolTip": "This will turn off the Microsoft 365 Copilot ads that appear on the Settings 'Home' page. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
+      "ApplyText": "Disabling Microsoft 365 Copilot ads on the Settings 'Home' page",
+      "UndoLabel": "Show Microsoft 365 Copilot ads on the Settings 'Home' page",
+      "ApplyUndoText": "Enabling Microsoft 365 Copilot ads on the Settings 'Home' page"
     },
     "DisableSettingsHome": {
       "Label": "Hide Settings 'Home' page",
-      "ToolTip": "Removes the 'Home' page from the Settings app.",
-      "ApplyText": "Disabling the Settings Home page",
+      "ToolTip": "Removes the 'Home' page from the Settings app. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
+      "ApplyText": "Disabling the Settings 'Home' page",
       "UndoLabel": "Show Settings 'Home' page",
-      "ApplyUndoText": "Enabling the Settings Home page"
+      "ApplyUndoText": "Enabling the Settings 'Home' page"
     },
     "DisableEdgeAI": {
       "Label": "Disable AI features in Microsoft Edge",
-      "ToolTip": "This will turn off AI features in Microsoft Edge, such as the AI-powered sidebar and Copilot features. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will turn off AI features in Microsoft Edge, such as the AI-powered sidebar and Copilot features. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling AI features in Microsoft Edge",
       "UndoLabel": "Enable AI features in Microsoft Edge",
       "ApplyUndoText": "Enabling AI features in Microsoft Edge"
     },
     "DisableChromeAI": {
       "Label": "Disable AI features in Google Chrome",
-      "ToolTip": "Disables Google Chrome's built-in AI tools and integrations, including Gemini, AI search & suggestions, writing assistance, autofill and more. It also removes local AI models. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "Disables Google Chrome's built-in AI tools and integrations, including Gemini, AI search & suggestions, writing assistance, autofill and more. It also removes local AI models. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling AI features in Google Chrome",
       "UndoLabel": "Enable AI features in Google Chrome",
       "ApplyUndoText": "Enabling AI features in Google Chrome"
     },
     "DisablePaintAI": {
       "Label": "Disable AI features in Paint",
-      "ToolTip": "This will turn off AI features in Paint, such as the AI-powered image generation and editing tools. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will turn off AI features in Paint, such as the AI-powered image generation and editing tools. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling AI features in Paint",
       "UndoLabel": "Enable AI features in Paint",
       "ApplyUndoText": "Enabling AI features in Paint"
     },
     "DisableNotepadAI": {
       "Label": "Disable AI features in Notepad",
-      "ToolTip": "This will turn off AI features in Notepad, such as the AI-powered writing suggestions. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will turn off AI features in Notepad, such as the AI-powered writing suggestions. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling AI features in Notepad",
       "UndoLabel": "Enable AI features in Notepad",
       "ApplyUndoText": "Enabling AI features in Notepad"
@@ -240,9 +275,9 @@
     "DisableMouseAcceleration": {
       "Label": "Disable Enhance Pointer Precision (mouse acceleration)",
       "ToolTip": "This will disable mouse acceleration which is enabled by default in Windows. This makes mouse movement more consistent and predictable.",
-      "ApplyText": "Turning off Enhanced Pointer Precision",
+      "ApplyText": "Turning off Enhance Pointer Precision",
       "UndoLabel": "Enable Enhance Pointer Precision (mouse acceleration)",
-      "ApplyUndoText": "Turning on Enhanced Pointer Precision"
+      "ApplyUndoText": "Turning on Enhance Pointer Precision"
     },
     "DisableStickyKeys": {
       "Label": "Disable Sticky Keys keyboard shortcut (5x shift)",
@@ -250,6 +285,14 @@
       "ApplyText": "Disabling the Sticky Keys keyboard shortcut",
       "UndoLabel": "Enable Sticky Keys keyboard shortcut (5x shift)",
       "ApplyUndoText": "Enabling the Sticky Keys keyboard shortcut"
+    },
+    "EnableNumLock": {
+      "Label": "Enable Num Lock at startup",
+      "ApplyText": "Enabling Num Lock at startup"
+    },
+    "DisableNumLock": {
+      "Label": "Disable Num Lock at startup",
+      "ApplyText": "Disabling Num Lock at startup"
     },
     "DisableWindowSnapping": {
       "Label": "Disable window snapping",
@@ -274,19 +317,19 @@
     },
     "HideTabsInAltTab": {
       "Label": "Hide tabs from apps when snapping or pressing Alt+Tab",
-      "ApplyText": "Disable showing tabs from apps when snapping or pressing Alt+Tab"
+      "ApplyText": "Hiding tabs from apps when snapping or pressing Alt+Tab"
     },
     "Show3TabsInAltTab": {
       "Label": "Show 3 tabs from apps when snapping or pressing Alt+Tab",
-      "ApplyText": "Enable showing 3 tabs from apps when snapping or pressing Alt+Tab"
+      "ApplyText": "Showing 3 tabs from apps when snapping or pressing Alt+Tab"
     },
     "Show5TabsInAltTab": {
       "Label": "Show 5 tabs from apps when snapping or pressing Alt+Tab",
-      "ApplyText": "Enable showing 5 tabs from apps when snapping or pressing Alt+Tab"
+      "ApplyText": "Showing 5 tabs from apps when snapping or pressing Alt+Tab"
     },
     "Show20TabsInAltTab": {
       "Label": "Show 20 tabs from apps when snapping or pressing Alt+Tab",
-      "ApplyText": "Enable showing 20 tabs from apps when snapping or pressing Alt+Tab"
+      "ApplyText": "Showing 20 tabs from apps when snapping or pressing Alt+Tab"
     },
     "TaskbarAlignLeft": {
       "Label": "Align taskbar to the left",
@@ -322,19 +365,19 @@
       "ToolTip": "This will disable the 'Task view' button on the taskbar, which allows you to see all your open windows and virtual desktops.",
       "ApplyText": "Hiding the taskview button from the taskbar",
       "UndoLabel": "Show 'Task view' button on the taskbar",
-      "ApplyUndoText": "Showing the taskview button from the taskbar"
+      "ApplyUndoText": "Showing the Task view button on the taskbar"
     },
     "DisableWidgets": {
       "Label": "Disable widgets on the taskbar & lock screen",
-      "ToolTip": "This will disable the widgets features in Windows, including the widgets button on the taskbar and the widgets that can appear on the lock screen.",
+      "ToolTip": "This will disable widgets on the taskbar and lock screen by uninstalling the widget-related apps for all users.",
       "ApplyText": "Disabling widgets on the taskbar & lock screen"
     },
     "HideChat": {
       "Label": "Hide Chat (meet now) icon on the taskbar",
-      "ToolTip": "This will disable the Chat (meet now) icon on the taskbar.",
+      "ToolTip": "This will disable the Chat (meet now) icon on the taskbar. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Hiding the chat icon from the taskbar",
       "UndoLabel": "Show Chat (meet now) icon on the taskbar",
-      "ApplyUndoText": "Showing the chat icon from the taskbar"
+      "ApplyUndoText": "Showing the chat icon on the taskbar"
     },
     "DisableStorageSense": {
       "Label": "Disable Storage Sense automatic disk cleanup",
@@ -342,6 +385,13 @@
       "ApplyText": "Disabling Storage Sense automatic disk cleanup",
       "UndoLabel": "Enable Storage Sense automatic disk cleanup",
       "ApplyUndoText": "Enabling Storage Sense automatic disk cleanup"
+    },
+    "DisableEdgeStartup": {
+      "Label": "Prevent Microsoft Edge from starting in the background with Windows",
+      "ToolTip": "Disables startup boost and background mode for all users so Edge won't preload at sign-in or keep apps and extensions running after you close it. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
+      "ApplyText": "Disabling Microsoft Edge startup boost and background mode",
+      "UndoLabel": "Allow Microsoft Edge to start in the background with Windows",
+      "ApplyUndoText": "Removing Microsoft Edge startup boost and background mode policies"
     },
     "DisableStartupDelay": {
       "Label": "Disable delayed launch of startup apps",
@@ -351,22 +401,22 @@
       "ApplyUndoText": "Restoring default startup app delay"
     },
     "DisableFastStartup": {
-      "Label": "Disable fast start-up",
-      "ToolTip": "Fast Start-up helps your PC start faster after shutdown by saving a system image to disk. Disabling Fast Start-up can help with certain issues, but may result in slightly longer boot times.",
-      "ApplyText": "Disabling Fast Start-up",
-      "UndoLabel": "Enable fast start-up",
-      "ApplyUndoText": "Enabling Fast Start-up"
+      "Label": "Disable fast startup",
+      "ToolTip": "Fast startup helps your PC start faster after shutdown by saving a system image to disk. Disabling fast startup can help with certain issues, but may result in slightly longer boot times.",
+      "ApplyText": "Disabling fast startup",
+      "UndoLabel": "Enable fast startup",
+      "ApplyUndoText": "Enabling fast startup"
     },
     "DisableBitlockerAutoEncryption": {
       "Label": "Disable BitLocker automatic device encryption",
-      "ToolTip": "For devices that support it, Windows 11 automatically enables BitLocker device encryption. Disabling this will turn off automatic encryption of the device, but you can still manually enable BitLocker encryption if desired. Drives that are already encrypted with BitLocker will remain encrypted when this setting is applied.",
+      "ToolTip": "For devices that support it, Windows 11 automatically enables BitLocker device encryption. This setting turns off automatic encryption of the device, but you can still manually enable BitLocker encryption if desired. Drives that are already encrypted with BitLocker will remain encrypted when this setting is applied.",
       "ApplyText": "Disabling BitLocker automatic device encryption",
       "UndoLabel": "Enable BitLocker automatic device encryption",
       "ApplyUndoText": "Enabling BitLocker automatic device encryption"
     },
     "DisableModernStandbyNetworking": {
       "Label": "Disable Modern Standby network connectivity",
-      "ToolTip": "By default, devices that support Modern Standby maintain network connectivity while in sleep mode. Disabling network connectivity during Modern Standby can help save battery life.",
+      "ToolTip": "By default, devices that support Modern Standby maintain network connectivity while in sleep mode. Disabling network connectivity during Modern Standby can help save battery life. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling network connectivity during Modern Standby",
       "UndoLabel": "Enable Modern Standby network connectivity",
       "ApplyUndoText": "Enabling network connectivity during Modern Standby"
@@ -435,25 +485,25 @@
     },
     "ExplorerToHome": {
       "Label": "Change the default location that File Explorer opens to 'Home'",
-      "ApplyText": "Changing the default location that File Explorer opens to, to 'Home'"
+      "ApplyText": "Changing the default File Explorer location to 'Home'"
     },
     "ExplorerToThisPC": {
       "Label": "Change the default location that File Explorer opens to 'This PC'",
-      "ApplyText": "Changing the default location that File Explorer opens to, to 'This PC'",
+      "ApplyText": "Changing the default File Explorer location to 'This PC'",
       "UndoLabel": "Change the default location that File Explorer opens to 'Home'",
-      "ApplyUndoText": "Changing the default location that File Explorer opens to, to 'Home'"
+      "ApplyUndoText": "Changing the default File Explorer location to 'Home'"
     },
     "ExplorerToDownloads": {
       "Label": "Change the default location that File Explorer opens to 'Downloads'",
-      "ApplyText": "Changing the default location that File Explorer opens to, to 'Downloads'",
+      "ApplyText": "Changing the default File Explorer location to 'Downloads'",
       "UndoLabel": "Change the default location that File Explorer opens to 'Home'",
-      "ApplyUndoText": "Changing the default location that File Explorer opens to, to 'Home'"
+      "ApplyUndoText": "Changing the default File Explorer location to 'Home'"
     },
     "ExplorerToOneDrive": {
       "Label": "Change the default location that File Explorer opens to 'OneDrive'",
-      "ApplyText": "Changing the default location that File Explorer opens to, to 'OneDrive'",
+      "ApplyText": "Changing the default File Explorer location to 'OneDrive'",
       "UndoLabel": "Change the default location that File Explorer opens to 'Home'",
-      "ApplyUndoText": "Changing the default location that File Explorer opens to, to 'Home'"
+      "ApplyUndoText": "Changing the default File Explorer location to 'Home'"
     },
     "ShowKnownFileExt": {
       "Label": "Show file extensions for known file types",
@@ -474,25 +524,25 @@
       "ToolTip": "By default, Windows shows removable drives both under 'This PC' and in the navigation pane with its own entry. Enable this setting to only show removable drives under 'This PC'.",
       "ApplyText": "Hiding duplicate removable drive entries from the File Explorer navigation pane",
       "UndoLabel": "Show duplicate removable drive entries",
-      "ApplyUndoText": "Showing duplicate removable drive entries from the File Explorer navigation pane"
+      "ApplyUndoText": "Showing duplicate removable drive entries in the File Explorer navigation pane"
     },
     "HideHome": {
       "Label": "Hide 'Home' from navigation pane",
       "ToolTip": "Hides the 'Home' section from the File Explorer navigation pane. Warning: This may prevent Quick access links from updating until you restart your PC or Windows Explorer.",
       "ApplyText": "Hiding the 'Home' section from the File Explorer navigation pane",
       "UndoLabel": "Show 'Home' in navigation pane",
-      "ApplyUndoText": "Showing the 'Home' section from the File Explorer navigation pane"
+      "ApplyUndoText": "Showing the 'Home' section in the File Explorer navigation pane"
     },
     "HideGallery": {
       "Label": "Hide 'Gallery' from navigation pane",
       "ToolTip": "Hides the 'Gallery' section from the File Explorer navigation pane.",
       "ApplyText": "Hiding the 'Gallery' section from the File Explorer navigation pane",
       "UndoLabel": "Show 'Gallery' in navigation pane",
-      "ApplyUndoText": "Showing the 'Gallery' section from the File Explorer navigation pane"
+      "ApplyUndoText": "Showing the 'Gallery' section in the File Explorer navigation pane"
     },
     "DisableTransparency": {
       "Label": "Disable transparency effects",
-      "ToolTip": "This will disable transparency effects on Windows and interfaces. Which can help improve performance on older hardware.",
+      "ToolTip": "This will disable transparency effects in Windows, which can help improve performance on older hardware.",
       "ApplyText": "Disabling transparency effects",
       "UndoLabel": "Enable transparency effects",
       "ApplyUndoText": "Enabling transparency effects"
@@ -513,14 +563,14 @@
     },
     "PreventUpdateAutoReboot": {
       "Label": "Prevent automatic restarts after updates while signed in",
-      "ToolTip": "This will prevent your PC from automatically restarting after updates while any user is signed in.",
+      "ToolTip": "Prevents Windows from automatically restarting after updates while a user is signed in. This also configures Windows to download updates automatically and install them on a schedule. Windows may still restart automatically if an update deadline is reached. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Preventing automatic restarts after updates while signed in",
       "UndoLabel": "Allow automatic restarts after updates while signed in",
       "ApplyUndoText": "Allowing automatic restarts after updates while signed in"
     },
     "DisableDriverUpdates": {
       "Label": "Disable driver updates through Windows Update",
-      "ToolTip": "Prevents Windows from automatically downloading and installing driver updates via regular Windows quality updates. Windows can still automatically install drivers for new devices. Drivers included in security, critical, or feature updates may still be installed.",
+      "ToolTip": "Prevents Windows from automatically downloading and installing driver updates via regular Windows quality updates. Windows can still automatically install drivers for new devices. Drivers included in security, critical, or feature updates may still be installed. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling driver updates through Windows Update",
       "UndoLabel": "Enable driver updates through Windows Update",
       "ApplyUndoText": "Enabling driver updates through Windows Update"
@@ -534,7 +584,7 @@
     },
     "DisableDeviceAutoAppDownload": {
       "Label": "Prevent automatic installation of device & manufacturer apps",
-      "ToolTip": "Stops Windows from silently installing companion apps when you connect certain devices, like monitors or mice, and stops PC manufacturers from automatically installing their own software, like Armoury Crate or Lenovo Vantage. Your devices will still work as expected, and apps that are already installed are not removed. Some older devices may need their software installed manually, and anti-theft software built into some laptops will no longer work.",
+      "ToolTip": "Stops Windows from silently installing companion apps when you connect certain devices, like monitors or mice, and stops PC manufacturers from automatically installing their own software, like Armoury Crate or Lenovo Vantage. Your devices will still work as expected, and apps that are already installed are not removed. Some older devices may need their software installed manually, and anti-theft software built into some laptops will no longer work. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Preventing automatic installation of device & manufacturer apps",
       "UndoLabel": "Allow automatic installation of device & manufacturer apps",
       "ApplyUndoText": "Allowing automatic installation of device & manufacturer apps"
@@ -548,21 +598,21 @@
       "ToolTip": "Hides the 'OneDrive' section from the File Explorer navigation pane.",
       "ApplyText": "Hiding the 'OneDrive' section from the File Explorer navigation pane",
       "UndoLabel": "Show 'OneDrive' in navigation pane",
-      "ApplyUndoText": "Showing the 'OneDrive' section from the File Explorer navigation pane"
+      "ApplyUndoText": "Showing the 'OneDrive' section in the File Explorer navigation pane"
     },
     "Hide3dObjects": {
       "Label": "Hide '3D objects' folder under 'This PC'",
       "ToolTip": "Hides the '3D objects' folder from the File Explorer navigation pane.",
       "ApplyText": "Hiding the '3D objects' folder from the File Explorer navigation pane",
       "UndoLabel": "Show '3D objects' folder under 'This PC'",
-      "ApplyUndoText": "Showing the '3D objects' folder from the File Explorer navigation pane"
+      "ApplyUndoText": "Showing the '3D objects' folder in the File Explorer navigation pane"
     },
     "HideMusic": {
       "Label": "Hide 'Music' folder under 'This PC'",
       "ToolTip": "Hides the 'Music' folder from the File Explorer navigation pane.",
       "ApplyText": "Hiding the 'Music' folder from the File Explorer navigation pane",
       "UndoLabel": "Show 'Music' folder under 'This PC'",
-      "ApplyUndoText": "Showing the 'Music' folder from the File Explorer navigation pane"
+      "ApplyUndoText": "Showing the 'Music' folder in the File Explorer navigation pane"
     },
     "AddFoldersToThisPC": {
       "Label": "Add common folders back to 'This PC' page",
@@ -592,12 +642,26 @@
       "UndoLabel": "Show 'Share' option in the context menu",
       "ApplyUndoText": "Showing 'Share' in the context menu"
     },
+    "DisableExplorerPreloading": {
+      "Label": "Disable File Explorer preloading",
+      "ToolTip": "Windows preloads File Explorer so it opens faster, using memory even when no File Explorer windows are open. Disabling preloading can reduce memory usage but may make File Explorer slower to open.",
+      "ApplyText": "Disabling File Explorer preloading",
+      "UndoLabel": "Enable File Explorer preloading",
+      "ApplyUndoText": "Enabling File Explorer preloading"
+    },
     "DisableBraveBloat": {
       "Label": "Disable bloat in Brave browser (AI, Crypto, etc.)",
-      "ToolTip": "This will disable Brave's built-in AI features, Crypto wallet, News, Rewards, Talk and VPN. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This will disable Brave's built-in AI features, Crypto wallet, News, Rewards, Talk and VPN. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "ApplyText": "Disabling Brave AI, Crypto, News, Rewards, Talk and VPN in Brave browser",
       "UndoLabel": "Enable Brave browser features (AI, Crypto, etc.)",
       "ApplyUndoText": "Enabling Brave AI, Crypto, News, Rewards, Talk and VPN in Brave browser"
+    },
+    "DisableLockScreen": {
+      "Label": "Disable the lock screen",
+      "ToolTip": "Skip the lock screen and go straight to the sign-in screen when you start, wake or lock your PC. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
+      "ApplyText": "Disabling the lock screen",
+      "UndoLabel": "Enable the lock screen",
+      "ApplyUndoText": "Enabling the lock screen"
     },
     "EnableWindowsSandbox": {
       "Label": "Enable Windows Sandbox",
@@ -608,7 +672,7 @@
     },
     "EnableWindowsSubsystemForLinux": {
       "Label": "Enable Windows Subsystem for Linux",
-      "ToolTip": "Windows Subsystem for Linux allows you to run a Linux environment directly on Windows without the need for a virtual machine.",
+      "ToolTip": "Windows Subsystem for Linux allows you to run a Linux environment directly on Windows without the need for a separate virtual machine. This also turns Virtual Machine Platform on, and undoing it turns it off again.",
       "ApplyText": "Enabling Windows Subsystem for Linux",
       "UndoLabel": "Disable Windows Subsystem for Linux",
       "ApplyUndoText": "Disabling Windows Subsystem for Linux"
@@ -665,9 +729,17 @@
     }
   },
   "UiGroups": {
+    "NumLock": {
+      "Label": "Num Lock at startup",
+      "ToolTip": "Sets Num Lock for the selected profile and the sign-in screen for all users. Other lock keys are unchanged.",
+      "Values": {
+        "EnableNumLock": "Enabled",
+        "DisableNumLock": "Disabled"
+      }
+    },
     "DesktopSpotlight": {
       "Label": "Windows spotlight on the desktop",
-      "ToolTip": "This setting controls the Windows spotlight desktop background option. Keep the rotating wallpaper with or without the 'Learn about this picture' shortcut, or disable Windows spotlight entirely.",
+      "ToolTip": "This setting controls the Windows spotlight desktop background option. Keep the rotating wallpaper with or without the 'Learn about this picture' shortcut, or disable Windows spotlight entirely. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "Values": {
         "EnableDesktopSpotlight": "Show 'Learn about this picture' shortcut (Default)",
         "HideDesktopSpotlightIcon": "Hide 'Learn about this picture' shortcut",
@@ -713,7 +785,7 @@
     },
     "ClearStart": {
       "Label": "Remove pinned apps from the start menu",
-      "ToolTip": "This setting allows you to quickly remove all pinned apps from the start menu.",
+      "ToolTip": "This setting allows you to quickly unpin all pinned apps from the start menu.",
       "Values": {
         "ClearStart": "Remove for the selected user",
         "ClearStartAllUsers": "Remove for all users"
@@ -751,7 +823,7 @@
     },
     "StartAllAppsView": {
       "Label": "Start menu 'All Apps' view",
-      "ToolTip": "This setting allows you to change the layout of the 'All Apps' section in the start menu, or hide it entirely. Hiding this section may make it harder to find installed apps on your system. This feature uses policies, which will lock down certain settings.",
+      "ToolTip": "This setting allows you to change the layout of the 'All Apps' section in the start menu, or hide it entirely. Hiding this section may make it harder to find installed apps on your system. This feature uses policies, so some settings may appear greyed out or show \"managed by your organization.\"",
       "Values": {
         "DisableStartAllApps": "Hide",
         "StartAllAppsCategory": "Category (Default)",

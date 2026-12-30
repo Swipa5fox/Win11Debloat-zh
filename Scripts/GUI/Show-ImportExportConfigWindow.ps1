@@ -364,9 +364,11 @@ function Set-ImportedApplications {
         [string[]]$AppIds
     )
 
+    # The export joins the IDs of an app that has several ("Id.One, Id.Two"), older files can hold just one of them
+    $importedIds = @($AppIds -split ',' | ForEach-Object { $_.Trim() })
     foreach ($child in $AppsPanel.Children) {
         if ($child -is [System.Windows.Controls.CheckBox]) {
-            $child.IsChecked = ($AppIds -contains $child.Tag)
+            $child.IsChecked = @($child.AppIds | Where-Object { $importedIds -contains $_ }).Count -gt 0
         }
     }
 }
@@ -374,6 +376,10 @@ function Set-ImportedApplications {
 <#
     .SYNOPSIS
         Applies imported tweak settings to their mapped UI controls.
+
+    .DESCRIPTION
+        Turns off "Detect applied tweaks" first, as Default Mode does. While it is on, unticking the checkbox of
+        an applied tweak queues an undo, so every applied checkbox tweak that is not in the file would be undone.
 #>
 function Set-ImportedTweakSettings {
     param (
@@ -382,6 +388,11 @@ function Set-ImportedTweakSettings {
         [array]$TweakSettings
     )
 
+    $showAppliedTweaksCheckBox = $Owner.FindName('ShowCurrentlyAppliedTweaksCheckBox')
+    if ($showAppliedTweaksCheckBox) {
+        $showAppliedTweaksCheckBox.IsChecked = $false
+    }
+
     $settingsJson = [PSCustomObject]@{ Settings = @($TweakSettings) }
     Apply-SettingsToUiControls -window $Owner -settingsJson $settingsJson -uiControlMappings $UiControlMappings
 }
@@ -389,6 +400,9 @@ function Set-ImportedTweakSettings {
 <#
     .SYNOPSIS
         Applies imported deployment settings to the deployment controls.
+
+    .DESCRIPTION
+        Leaves a checkbox that a command-line parameter has locked as it is.
 #>
 function Set-ImportedDeploymentSettings {
     param (
@@ -424,13 +438,13 @@ function Set-ImportedDeploymentSettings {
 
     $registryBackupCheckBox = $Owner.FindName('RegistryBackupCheckBox')
     $skipRegistryBackup = Get-ConfigDeploymentFlag -Lookup $lookup -Name 'SkipRegistryBackup'
-    if ($null -ne $skipRegistryBackup -and $registryBackupCheckBox) {
+    if ($null -ne $skipRegistryBackup -and $registryBackupCheckBox -and $registryBackupCheckBox.IsEnabled) {
         $registryBackupCheckBox.IsChecked = -not $skipRegistryBackup
     }
 
     $restartExplorerCheckBox = $Owner.FindName('RestartExplorerCheckBox')
     $restartExplorer = Get-ConfigDeploymentFlag -Lookup $lookup -Name 'RestartExplorer'
-    if ($null -ne $restartExplorer -and $restartExplorerCheckBox) {
+    if ($null -ne $restartExplorer -and $restartExplorerCheckBox -and $restartExplorerCheckBox.IsEnabled) {
         $restartExplorerCheckBox.IsChecked = $restartExplorer
     }
 }
@@ -451,7 +465,7 @@ function Export-Configuration {
 
     # Precompute exportable data so empty categories can be disabled in the picker.
     $selectedApps = Get-SelectedApplications -AppsPanel $AppsPanel
-    $tweakSettings = Get-SelectedTweakSettings -Owner $Owner -UiControlMappings $UiControlMappings
+    $tweakSettings = @(Get-SelectedTweakSettings -Owner $Owner -UiControlMappings $UiControlMappings)
 
     $disabledCategories = @()
     if ($selectedApps.Count -eq 0) { $disabledCategories += 'Applications' }
@@ -463,6 +477,13 @@ function Export-Configuration {
     $categories = Show-ImportExportConfigWindow -Owner $Owner -UsesDarkMode $UsesDarkMode -Title (Get-Translation -Key 'ImportExportExportTitle') -Prompt (Get-Translation -Key 'ImportExportExportPrompt') -DisabledCategories $disabledCategories -CategoryDetails $categoryDetails -ActionLabel (Get-Translation -Key 'ImportExportExportActionLabel')
     if (-not $categories) {
         Write-Host (Get-ConsoleText 'Export canceled.')
+        return
+    }
+
+    # The import refuses a config that targets another user without naming one
+    if ($categories -contains 'Deployment Settings' -and $UserSelectionCombo.SelectedIndex -eq 1 -and [string]::IsNullOrWhiteSpace($OtherUsernameTextBox.Text)) {
+        Write-Host 'Export canceled, no username was entered for the other user.'
+        Show-MessageBox -Message (Get-Translation -Key 'UsernameValidationEmpty') -Title (Get-Translation -Key 'InvalidUsernameTitle') -Button 'OK' -Icon 'Warning' | Out-Null
         return
     }
 
@@ -511,6 +532,10 @@ function Export-Configuration {
 <#
     .SYNOPSIS
         Imports selected application, tweak, and deployment settings from a configuration file.
+
+    .DESCRIPTION
+        Stops before changing anything when the deployment settings are for the current user, but that user is not
+        available because the script runs as SYSTEM.
 #>
 function Import-Configuration {
     param (
@@ -565,6 +590,14 @@ function Import-Configuration {
         return
     }
 
+    # The main window hides the current user when running as SYSTEM
+    $targetUser = $config.Deployment | Where-Object { $_.Name -eq 'UserSelectionIndex' } | Select-Object -Last 1
+    if ($categories -contains 'Deployment Settings' -and $targetUser -and [int]$targetUser.Value -eq 0 -and $UserSelectionCombo.Items[0].Visibility -ne 'Visible') {
+        Write-Warning 'Import canceled, the configuration is for the current user, which is not available when running as SYSTEM.'
+        Show-MessageBox -Message (Get-Translation -Key 'ImportExportCurrentUserUnavailableMessage' -FormatArgs @(Get-Translation -Key 'ImportExportCategoryDeploymentSettings')) -Title (Get-Translation -Key 'ImportExportImportTitle') -Button 'OK' -Icon 'Warning' | Out-Null
+        return
+    }
+
     if ($categories -contains 'Applications' -and $config.Apps) {
         $appIds = @(
             $config.Apps | 
@@ -580,14 +613,15 @@ function Import-Configuration {
             & $OnAppsImported
         }
     }
+    # Changing the user selection resets all tweaks, so deployment settings must be applied before the tweaks
+    if ($categories -contains 'Deployment Settings' -and $config.Deployment) {
+        Write-Host (Get-ConsoleText 'Importing deployment settings.')
+        Set-ImportedDeploymentSettings -Owner $Owner -UserSelectionCombo $UserSelectionCombo -OtherUsernameTextBox $OtherUsernameTextBox -DeploymentSettings @($config.Deployment)
+    }
     if ($categories -contains 'System Tweaks' -and $config.Tweaks) {
         $tweakCount = @($config.Tweaks).Count
         Write-Host (Get-ConsoleText "Importing {0} tweak(s)." -FormatArgs @($tweakCount))
         Set-ImportedTweakSettings -Owner $Owner -UiControlMappings $UiControlMappings -TweakSettings @($config.Tweaks)
-    }
-    if ($categories -contains 'Deployment Settings' -and $config.Deployment) {
-        Write-Host (Get-ConsoleText 'Importing deployment settings.')
-        Set-ImportedDeploymentSettings -Owner $Owner -UserSelectionCombo $UserSelectionCombo -OtherUsernameTextBox $OtherUsernameTextBox -DeploymentSettings @($config.Deployment)
     }
 
     Write-Host (Get-ConsoleText 'Configuration imported successfully.')

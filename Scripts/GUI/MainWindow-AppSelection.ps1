@@ -598,7 +598,6 @@ function Add-AppsToMainWindow {
 
     # If Default Mode was clicked while apps were still loading, apply defaults now
     if ($script:PendingDefaultMode) {
-        $script:PendingDefaultMode = $false
         Invoke-AppPreset -AppsPanel $AppsPanel -MatchFilter { param($c) $c.SelectedByDefault -eq $true } -Exclusive
     }
 
@@ -696,6 +695,8 @@ function Initialize-MainWindowApps {
             }
             finally {
                 $script:IsLoadingApps = $false
+                # Also after a failed load, otherwise a later load would still select the default apps
+                $script:PendingDefaultMode = $false
                 $settingsButton = $Window.FindName('SettingsBtn')
                 if ($settingsButton) { $settingsButton.IsEnabled = $true }
             }

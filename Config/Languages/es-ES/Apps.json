@@ -175,6 +175,10 @@
     "FriendlyName": "Aplicaciones de Actipro (Code Writer)",
     "Description": "Aplicaciones de Actipro, incluido el editor de texto y código Code Writer"
   },
+  "AdobeSystemsIncorporated.AdobeCreativeCloudExpress": {
+    "FriendlyName": "Adobe Express",
+    "Description": "Aplicación de diseño de Adobe para crear publicaciones para redes sociales, folletos y vídeos"
+  },
   "AdobeSystemsIncorporated.AdobePhotoshopExpress": {
     "FriendlyName": "Adobe Express Photos",
     "Description": "Edita fotos, elimina objetos y fondos y anota capturas de pantalla"
@@ -193,7 +197,7 @@
   },
   "AutodeskSketchBook": {
     "FriendlyName": "Autodesk SketchBook",
-    "Description": "Antigua aplicación de dibujo y bocetos de Autodesk (descatalogado)"
+    "Description": "Antigua aplicación de dibujo y bocetos de Autodesk (descatalogada)"
   },
   "CaesarsSlotsFreeCasino": {
     "FriendlyName": "Caesars Casino - Casino Slots Game",
@@ -323,6 +327,10 @@
     "FriendlyName": "TuneIn Radio",
     "Description": "Escucha radio en directo, deportes, noticias y pódcasts"
   },
+  "5319275A.WhatsAppDesktop": {
+    "FriendlyName": "WhatsApp",
+    "Description": "Aplicación de mensajería de Meta con llamadas de voz y vídeo"
+  },
   "WinZipUniversal": {
     "FriendlyName": "WinZip Universal",
     "Description": "Utilidad de compresión y extracción de archivos (versión de la Plataforma universal de Windows)"
@@ -380,7 +388,7 @@
     "Description": "Capturar, anotar, guardar y compartir capturas de pantalla"
   },
   "Microsoft.StartExperiencesApp": {
-    "FriendlyName": "Aplicación Experiencias de inicio",
+    "FriendlyName": "Start Experiences App",
     "Description": "Esta aplicación proporciona las funciones de los widgets de Windows (Mi fuente)"
   },
   "Microsoft.SurfaceHub": {
@@ -417,7 +425,7 @@
   },
   "Microsoft.WindowsTerminal": {
     "FriendlyName": "Terminal",
-    "Description": "Aplicación de terminal predeterminada en Windows 11 (Símbolo del sistema, PowerShell, WSL). ADVERTENCIA: no la desinstales si has iniciado Win11Debloat desde Terminal Windows, ya que esto hará que el script falle."
+    "Description": "Aplicación de terminal predeterminada en Windows 11 (Símbolo del sistema, PowerShell, WSL). ADVERTENCIA: no la desinstale si ha iniciado Win11Debloat desde Terminal Windows, ya que esto hará que el script falle."
   },
   "Microsoft.Xbox.TCUI": {
     "FriendlyName": "Xbox Live (TCUI)",

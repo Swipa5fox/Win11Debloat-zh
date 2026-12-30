@@ -104,6 +104,7 @@ function Get-NormalizedSelectedUndoFeatureIdsFromBackup {
         Fills in defaults for optional properties (Values, SubKeys) so downstream
         validation can read a predictable shape regardless of what the backup file omitted.
         Requires Path and a Boolean Exists to avoid interpreting missing data as deletion.
+        Restores the array form that earlier versions lost when saving short lists.
 #>
 function Normalize-RegistryKeySnapshot {
     param(
@@ -127,11 +128,24 @@ function Normalize-RegistryKeySnapshot {
                 $valueExists = [bool]$valueSnapshot.Exists
             }
 
+            $kindName = if ($valueSnapshot.PSObject.Properties['Kind']) { [string]$valueSnapshot.Kind } else { $null }
+            # Assign directly, because the output of an if statement unrolls empty and single-item arrays.
+            $data = $valueSnapshot.Data
+
+            # Earlier versions saved an empty list as {} and a single byte as a plain number.
+            if ($kindName -in @('Binary', 'MultiString') -and
+                $data -is [System.Management.Automation.PSCustomObject] -and @($data.PSObject.Properties).Count -eq 0) {
+                $data = @()
+            }
+            elseif ($kindName -eq 'Binary' -and $data -is [int]) {
+                $data = @($data)
+            }
+
             $values += [PSCustomObject]@{
                 Name = [string]$valueSnapshot.Name
                 Exists = $valueExists
-                Kind = if ($valueSnapshot.PSObject.Properties['Kind']) { [string]$valueSnapshot.Kind } else { $null }
-                Data = if ($valueSnapshot.PSObject.Properties['Data']) { $valueSnapshot.Data } else { $null }
+                Kind = $kindName
+                Data = $data
             }
         }
     }
@@ -210,6 +224,11 @@ function Get-RegistryBackupValidationPlanMap {
         return @{}
     }
 
+    # Release 2026.12.09 included Defender sample submission in DisableTelemetry, so its backups may contain that value.
+    if (@($SelectedFeatureIds) + @($SelectedUndoFeatureIds) -contains 'DisableTelemetry') {
+        $SelectedFeatureIds = @($SelectedFeatureIds) + 'DisableDefenderSampleSubmission'
+    }
+
     $selectedRegistryFeatures = @(Get-SelectedRegistryFeaturesForBackupValidation -SelectedFeatureIds @($SelectedFeatureIds) -IsUndoFeature:$false -Errors $Errors)
     $undoRegistryFeatures = @(Get-SelectedRegistryFeaturesForBackupValidation -SelectedFeatureIds @($SelectedUndoFeatureIds) -IsUndoFeature:$true -Errors $Errors)
     $useSysprepRegFiles = ($Target -eq 'DefaultUserProfile') -or ($Target -like 'User:*')
@@ -244,7 +263,7 @@ function Get-RegistryBackupTrustedValueMap {
         [switch]$UseSysprepRegFiles
     )
 
-    $trustedValueMap = @{}
+    $trustedValueMap = New-RegistryNameMap
     $filePaths = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($feature in $Features) {
         if (-not [string]::IsNullOrWhiteSpace([string]$feature.RegistryKey)) {
@@ -261,7 +280,7 @@ function Get-RegistryBackupTrustedValueMap {
             if ($operation.OperationType -ne 'SetValue' -or
                 -not (Test-RegistryValueMayExecuteCode -Path $operation.KeyPath -ValueName $operation.ValueName -KindName $operation.ValueType)) { continue }
             $pathKey = Get-NormalizedRegistryPathKey -Path $operation.KeyPath
-            if (-not $trustedValueMap.ContainsKey($pathKey)) { $trustedValueMap[$pathKey] = @{} }
+            if (-not $trustedValueMap.ContainsKey($pathKey)) { $trustedValueMap[$pathKey] = New-RegistryNameMap }
             $name = [string]$operation.ValueName
             $trustedValueMap[$pathKey][$name] = @($trustedValueMap[$pathKey][$name]) + @($operation)
         }
@@ -278,14 +297,25 @@ function Test-RegistryValueMayExecuteCode {
 
     $parts = Split-RegistryPath -path $Path
     if (-not $parts) { return $false }
-    return $parts.SubKey -match '(?i)(?:^|\\)(?:Run|RunOnce|RunOnceEx|InprocServer(?:32)?|InprocHandler(?:32)?|LocalServer(?:32)?|TreatAs|AutoTreatAs|AutoConvertTo|ScriptletURL)(?:\\|$)' -or
-        $parts.SubKey -match '(?i)\\shell\\[^\\]+\\(?:command|ddeexec)(?:\\|$)' -or
-        ($ValueName -eq '' -and $parts.SubKey -match '(?i)\\shellex\\ContextMenuHandlers\\[^\\]+$') -or
+    # Registry names do not depend on the regional settings, but -match does.
+    $options = [System.Text.RegularExpressions.RegexOptions]'IgnoreCase, CultureInvariant'
+    return [regex]::IsMatch($parts.SubKey, '(?:^|\\)(?:Run|RunOnce|RunOnceEx|InprocServer(?:32)?|InprocHandler(?:32)?|LocalServer(?:32)?|TreatAs|AutoTreatAs|AutoConvertTo|ScriptletURL)(?:\\|$)', $options) -or
+        [regex]::IsMatch($parts.SubKey, '\\shell\\[^\\]+\\(?:command|ddeexec)(?:\\|$)', $options) -or
+        ($ValueName -eq '' -and [regex]::IsMatch($parts.SubKey, '\\shellex\\ContextMenuHandlers\\[^\\]+$', $options)) -or
         # COM activation can use string indirections outside InprocServer32. Numeric settings are not server paths.
-        ($KindName -notin @('DWord', 'QWord') -and $parts.SubKey -match '(?i)(?:^|\\)CLSID\\[^\\]+(?:\\|$)') -or
-        $ValueName -match '^(?i:DelegateExecute|ExplorerCommandHandler|ScriptletURL|DllSurrogate|DllSurrogateExecutable)$'
+        ($KindName -notin @('DWord', 'QWord') -and [regex]::IsMatch($parts.SubKey, '(?:^|\\)CLSID\\[^\\]+(?:\\|$)', $options)) -or
+        [regex]::IsMatch($ValueName, '^(?:DelegateExecute|ExplorerCommandHandler|ScriptletURL|DllSurrogate|DllSurrogateExecutable)$', $options)
 }
 
+<#
+    .SYNOPSIS
+        Checks whether a backed-up value may be restored without a warning about executable settings.
+
+    .DESCRIPTION
+        Returns $true for values that can not start code and for empty text values. Any other
+        value must have the same kind and exactly the same data as a value for that path and
+        name in TrustedValueMap.
+#>
 function Test-RegistryExecutableValueDataAllowed {
     param($Snapshot, [string]$Path, [hashtable]$TrustedValueMap)
 
@@ -294,13 +324,14 @@ function Test-RegistryExecutableValueDataAllowed {
     $stringKinds = @([Microsoft.Win32.RegistryValueKind]::String, [Microsoft.Win32.RegistryValueKind]::ExpandString)
     if ($kind -notin ($stringKinds + @([Microsoft.Win32.RegistryValueKind]::DWord, [Microsoft.Win32.RegistryValueKind]::QWord))) { return $false }
     # Empty executable registrations cannot supply a command or DLL path.
-    if ($kind -in $stringKinds -and ($null -eq $Snapshot.Data -or [string]$Snapshot.Data -ceq '')) { return $true }
+    if ($kind -in $stringKinds -and [string]::IsNullOrEmpty([string]$Snapshot.Data)) { return $true }
     $pathKey = Get-NormalizedRegistryPathKey -Path $Path
     if ($null -eq $TrustedValueMap -or -not $TrustedValueMap.ContainsKey($pathKey)) { return $false }
     foreach ($operation in @($TrustedValueMap[$pathKey][[string]$Snapshot.Name])) {
         if ($null -eq $operation) { continue }
         $trustedKind = if ($operation.ValueType -eq 'Hex2') { 'ExpandString' } else { $operation.ValueType }
-        if ($kind.ToString() -eq $trustedKind -and [string]$Snapshot.Data -ceq [string]$operation.ValueData) { return $true }
+        # Compare exactly, because -ceq ignores invisible characters.
+        if ($kind.ToString() -eq $trustedKind -and [string]::Equals([string]$Snapshot.Data, [string]$operation.ValueData)) { return $true }
     }
     return $false
 }
@@ -313,6 +344,8 @@ function Test-RegistryExecutableValueDataAllowed {
         Uses trusted feature plans to warn and discard unknown values and keys, then
         converts legacy absent keys into scoped missing-value snapshots. Retained data
         still undergoes normal validation. The input snapshots are not modified.
+        When SkippedEntries is supplied, every discarded value is added to it. A discarded
+        key is only added when it has no values of its own.
 #>
 function ConvertTo-CompatibleRegistryKeySnapshots {
     param(
@@ -320,7 +353,9 @@ function ConvertTo-CompatibleRegistryKeySnapshots {
         [AllowEmptyCollection()]
         [object[]]$RegistryKeys,
         [Parameter(Mandatory)]
-        [hashtable]$PlanMap
+        [hashtable]$PlanMap,
+        [AllowEmptyCollection()]
+        [System.Collections.Generic.List[string]]$SkippedEntries
     )
 
     foreach ($snapshot in $RegistryKeys) {
@@ -343,6 +378,7 @@ function ConvertTo-CompatibleRegistryKeySnapshots {
                 else {
                     $reference = Get-RegistryValueReferenceForError -SnapshotPath $snapshot.Path -ValueName $valueName
                     Write-Warning "Skipping unknown backup registry value '$reference'."
+                    if ($null -ne $SkippedEntries) { $SkippedEntries.Add($reference) }
                 }
             }
         )
@@ -350,13 +386,14 @@ function ConvertTo-CompatibleRegistryKeySnapshots {
         if ($null -eq $planMatch) {
             if (@($snapshot.Values).Count -eq 0) {
                 Write-Warning "Skipping unknown backup registry key '$($snapshot.Path)'."
+                if ($null -ne $SkippedEntries) { $SkippedEntries.Add($snapshot.Path) }
             }
             # Discard the entire unknown subtree, including any deletion request.
-            $null = @(ConvertTo-CompatibleRegistryKeySnapshots -RegistryKeys @($snapshot.SubKeys) -PlanMap @{})
+            $null = @(ConvertTo-CompatibleRegistryKeySnapshots -RegistryKeys @($snapshot.SubKeys) -PlanMap @{} -SkippedEntries $SkippedEntries)
             continue
         }
 
-        $subKeys = @(ConvertTo-CompatibleRegistryKeySnapshots -RegistryKeys @($snapshot.SubKeys) -PlanMap $PlanMap)
+        $subKeys = @(ConvertTo-CompatibleRegistryKeySnapshots -RegistryKeys @($snapshot.SubKeys) -PlanMap $PlanMap -SkippedEntries $SkippedEntries)
         # An emptied snapshot must not become a key-creation or legacy deletion request.
         if ($values.Count -eq 0 -and $subKeys.Count -eq 0 -and
             (@($snapshot.Values).Count -gt 0 -or @($snapshot.SubKeys).Count -gt 0)) {
@@ -398,11 +435,11 @@ function ConvertTo-CompatibleRegistryKeySnapshots {
 
 <#
     .SYNOPSIS
-        Resolves selected feature IDs to their catalog entries, keeping only the ones with a
-        registry-backed apply or undo key relevant to the requested direction.
+        Selects features for registry backup validation.
 
     .DESCRIPTION
-        Warns and skips feature IDs that are no longer in the current catalog.
+        Uses the catalog registry files and declared values for the selected direction.
+        Skips unknown feature IDs with a warning.
 #>
 function Get-SelectedRegistryFeaturesForBackupValidation {
     param(
@@ -434,22 +471,9 @@ function Get-SelectedRegistryFeaturesForBackupValidation {
             continue
         }
 
-        # For undo features, check RegistryUndoKey if present (real features)
-        # Otherwise check RegistryKey (for synthetic features from backup capture)
-        $registryKeyToUse = if ($IsUndoFeature) {
-            $key = [string]$feature.RegistryUndoKey
-            if (-not [string]::IsNullOrWhiteSpace($key)) {
-                $key
-            }
-            else {
-                [string]$feature.RegistryKey
-            }
-        }
-        else {
-            [string]$feature.RegistryKey
-        }
-
-        if (-not [string]::IsNullOrWhiteSpace($registryKeyToUse)) {
+        # Older undo backups may rely on the registry file fallback in Resolve-RegistryBackupUndoFilePath.
+        if ((Test-RegistryBackedFeature -Feature $feature -Undo:$IsUndoFeature) -or
+            ($IsUndoFeature -and -not [string]::IsNullOrWhiteSpace([string]$feature.RegistryKey))) {
             $selectedRegistryFeatures.Add($feature)
         }
     }
@@ -457,6 +481,24 @@ function Get-SelectedRegistryFeaturesForBackupValidation {
     return $selectedRegistryFeatures.ToArray()
 }
 
+<#
+    .SYNOPSIS
+        Creates an empty hashtable for registry paths or value names.
+
+    .DESCRIPTION
+        Ignores case like the registry does. A normal hashtable follows the regional settings.
+#>
+function New-RegistryNameMap {
+    return [hashtable]::new([System.StringComparer]::OrdinalIgnoreCase)
+}
+
+<#
+    .SYNOPSIS
+        Converts capture plans into a lookup table of what a backup may restore.
+
+    .DESCRIPTION
+        The keys are normalized registry paths. Plans with an unsupported path are left out.
+#>
 function New-RegistryBackupAllowListPlanMap {
     param(
         [Parameter(Mandatory)]
@@ -464,7 +506,7 @@ function New-RegistryBackupAllowListPlanMap {
         [object[]]$CapturePlans
     )
 
-    $planMap = @{}
+    $planMap = New-RegistryNameMap
     foreach ($plan in @($CapturePlans)) {
         $normalizedPath = Get-NormalizedRegistryPathKey -Path $plan.Path
         if ([string]::IsNullOrWhiteSpace($normalizedPath)) {

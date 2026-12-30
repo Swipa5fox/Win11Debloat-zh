@@ -1,9 +1,9 @@
-# Returns the directory path of the specified user, exits script if user path can't be found
+# Returns the directory path of the specified user, throws if the user path can't be found
 function Get-UserDirectory {
     param (
         $userName,
         $fileName = "",
-        $exitIfPathNotFound = $true
+        $throwIfPathNotFound = $true
     )
 
     try {
@@ -39,16 +39,15 @@ function Get-UserDirectory {
                 Join-Path $resolvedUserDirectory $fileName
             }
 
-            if ((Test-Path -LiteralPath $userPath) -or ((Test-Path -LiteralPath $resolvedUserDirectory -PathType Container) -and (-not $exitIfPathNotFound))) {
+            if ((Test-Path -LiteralPath $userPath) -or ((Test-Path -LiteralPath $resolvedUserDirectory -PathType Container) -and (-not $throwIfPathNotFound))) {
                 return $userPath
             }
         }
     }
     catch {
-        Write-Error (Get-ConsoleText "Something went wrong when trying to find the user directory path for user {0}. Please ensure the user exists on this system" -FormatArgs @($userName))
-        Wait-ForKeyPress -ExitCode 1
+        throw (Get-ConsoleText "Something went wrong when trying to find the user directory path for user {0}. {1}" -FormatArgs @($userName, $_.Exception.Message))
     }
 
-    Write-Error (Get-ConsoleText "Unable to find user directory path for user {0}" -FormatArgs @($userName))
-    Wait-ForKeyPress -ExitCode 1
+    $hint = if ((Test-UserNameIsQualified -UserName $userName) -and (Test-MachineIsDomainJoined)) { ". " + (Get-ConsoleText "Without a connection to the domain, the user must have signed in since the last restart") }
+    throw ((Get-ConsoleText "Unable to find user directory path for user {0}" -FormatArgs @($userName)) + $hint)
 }

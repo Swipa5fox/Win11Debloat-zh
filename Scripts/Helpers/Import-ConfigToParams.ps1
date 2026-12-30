@@ -51,6 +51,11 @@ function Get-ConfigDeploymentFlag {
 <#
     .SYNOPSIS
         Imports valid application, tweak, and deployment selections from a configuration JSON file into active parameters.
+
+    .DESCRIPTION
+        Warns about tweaks that this PC does not support. Throws when the file cannot be used, or when it contains
+        apps while the -Apps parameter is already active. The active -User, -Sysprep and -AppRemovalTarget parameters
+        take precedence over the file, with a warning when they replace another choice.
 #>
 function Import-ConfigToParams {
     param (
@@ -97,6 +102,10 @@ function Import-ConfigToParams {
         )
         
         if ($appIds.Count -gt 0) {
+            if ($script:Params.ContainsKey('Apps')) {
+                throw "The config file already contains apps, so -Apps can not be used, no changes were made. Remove the -Apps parameter, or remove the apps from the config file: $resolvedConfigPath"
+            }
+
             Add-Parameter 'RemoveApps'
             Add-Parameter 'Apps' ($appIds -join ',')
             $importedItems++
@@ -104,10 +113,14 @@ function Import-ConfigToParams {
     }
 
     if ($configJson.Tweaks) {
+        $unsupportedTweaks = @()
         foreach ($setting in @($configJson.Tweaks)) {
             if (-not $setting -or -not $setting.Name -or $setting.Value -ne $true) {
                 continue
             }
+
+            # The app list is only read from Apps, as a tweak it would replace the list or remove the default apps
+            if ($setting.Name -in 'Apps', 'RemoveApps') { continue }
 
             $feature = $script:Features[$setting.Name]
             if (-not $feature) {
@@ -115,11 +128,16 @@ function Import-ConfigToParams {
             }
 
             if (-not (Test-FeatureSupportedOnBuild -Feature $feature -Build $CurrentBuild) -or ($feature.FeatureId -eq 'DisableModernStandbyNetworking' -and (-not $script:ModernStandbySupported))) {
+                $unsupportedTweaks += $setting.Name
                 continue
             }
 
             Add-Parameter $setting.Name $true
             $importedItems++
+        }
+
+        if ($unsupportedTweaks.Count -gt 0) {
+            Write-Warning "Skipping tweaks from the config file that are not supported on this version of Windows or this device: $($unsupportedTweaks -join ', ')"
         }
     }
 
@@ -152,39 +170,40 @@ function Import-ConfigToParams {
             $importedItems++
         }
 
-        if ($deploymentLookup.ContainsKey('UserSelectionIndex')) {
-            switch ([int]$deploymentLookup['UserSelectionIndex']) {
-                1 {
-                    $otherUserName = if ($deploymentLookup.ContainsKey('OtherUsername')) { "$($deploymentLookup['OtherUsername'])".Trim() } else { '' }
-                    if (-not [string]::IsNullOrWhiteSpace($otherUserName)) {
-                        Add-Parameter 'User' $otherUserName
-                        $importedItems++
-                    }
-                }
-                2 {
-                    Add-Parameter 'Sysprep'
-                    $importedItems++
-                }
+        # The command line decides who the changes are for, the file is only used for what is not passed
+        $otherUserName = "$($deploymentLookup['OtherUsername'])".Trim()
+        $passedTarget = if ($script:Params.ContainsKey('Sysprep')) { '-Sysprep' } elseif ($script:Params.ContainsKey('User')) { "-User $("$($script:Params['User'])".Trim())" }
+        $configTarget = switch ([int]$deploymentLookup['UserSelectionIndex']) {
+            1 { "-User $otherUserName" }
+            2 { '-Sysprep' }
+        }
+        if ($configTarget) {
+            $importedItems++
+            if ($passedTarget) {
+                if ($passedTarget -ne $configTarget) { Write-Warning "Using $passedTarget from the command line instead of $configTarget from the config file." }
             }
+            elseif ($configTarget -eq '-Sysprep') { Add-Parameter 'Sysprep' }
+            else { Add-Parameter 'User' $otherUserName }
         }
 
-        if ($deploymentLookup.ContainsKey('AppRemovalScopeIndex') -and $script:Params.ContainsKey('RemoveApps')) {
-            switch ([int]$deploymentLookup['AppRemovalScopeIndex']) {
-                0 {
-                    Add-Parameter 'AppRemovalTarget' 'AllUsers'
-                    $importedItems++
-                }
-                1 {
-                    Add-Parameter 'AppRemovalTarget' 'CurrentUser'
-                    $importedItems++
-                }
-                2 {
-                    $targetUser = if ($deploymentLookup.ContainsKey('OtherUsername')) { "$($deploymentLookup['OtherUsername'])".Trim() } else { '' }
-                    if (-not [string]::IsNullOrWhiteSpace($targetUser)) {
-                        Add-Parameter 'AppRemovalTarget' $targetUser
-                        $importedItems++
-                    }
-                }
+        # Only these remove apps for the app removal target. Tweaks such as DisableWidgets always remove their apps for all users.
+        $appRemovalFeatures = 'RemoveApps', 'RemoveGamingApps', 'RemoveHPApps'
+        if ($deploymentLookup.ContainsKey('AppRemovalScopeIndex') -and ($appRemovalFeatures | Where-Object { $script:Params.ContainsKey($_) })) {
+            $importedItems++
+            $configScope = switch ([int]$deploymentLookup['AppRemovalScopeIndex']) {
+                0 { 'AllUsers' }
+                1 { 'CurrentUser' }
+                2 { $otherUserName }
+            }
+
+            if ($script:Params.ContainsKey('AppRemovalTarget')) {
+                $passedScope = "$($script:Params['AppRemovalTarget'])".Trim()
+                if ($passedScope -ne $configScope) { Write-Warning "Using -AppRemovalTarget $passedScope from the command line instead of $configScope from the config file." }
+            }
+            else {
+                # A scope that is limited to the target user of the file moves along with -User
+                if ($configScope -ne 'AllUsers' -and $script:Params.ContainsKey('User')) { $configScope = "$($script:Params['User'])".Trim() }
+                Add-Parameter 'AppRemovalTarget' $configScope
             }
         }
     }

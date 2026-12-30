@@ -1,3 +1,25 @@
+<#
+    .SYNOPSIS
+        Builds registry capture plans for selected apply and undo actions.
+
+    .DESCRIPTION
+        Treats each RegistryValues entry as a SetValue operation for planning.
+        A blank RegistryKey skips the apply file while retaining the declared
+        values. Combines operations by registry path without writing to the registry.
+
+    .PARAMETER SelectedRegistryFeatures
+        Features to apply, with declared registry values, an apply file or both.
+
+    .PARAMETER UndoRegistryFeatures
+        Features to undo, with declared registry values, an undo file or both.
+
+    .PARAMETER UseSysprepRegFiles
+        Selects Sysprep apply files and remaps declared current-user paths to
+        the default or named user profile.
+
+    .EXAMPLE
+        Get-RegistryBackupCapturePlans -SelectedRegistryFeatures @($script:Features['EnableNumLock'])
+#>
 function Get-RegistryBackupCapturePlans {
     param(
         [object[]]$SelectedRegistryFeatures = @(),
@@ -7,7 +29,17 @@ function Get-RegistryBackupCapturePlans {
 
     $planMap = @{}
 
+    foreach ($feature in ($SelectedRegistryFeatures + $UndoRegistryFeatures)) {
+        # Only the catalog declares backup locations. Never grant subtree or key deletion rights here.
+        foreach ($value in Get-FeatureRegistryValues -Feature $feature -UseUserHive:$UseSysprepRegFiles) {
+            Add-RegistryPlanOperation -PlanMap $planMap -Operation ([PSCustomObject]@{
+                OperationType = 'SetValue'; KeyPath = $value.Path; ValueName = $value.Name
+            })
+        }
+    }
+
     foreach ($feature in $SelectedRegistryFeatures) {
+        if ([string]::IsNullOrWhiteSpace([string]$feature.RegistryKey)) { continue }
         $regFilePath = Get-RegistryFilePathForFeature -RegistryKey $feature.RegistryKey -UseSysprepRegFiles:$UseSysprepRegFiles
         if (-not (Test-Path $regFilePath)) {
             throw "Unable to find registry file for backup: $($feature.RegistryKey) ($regFilePath)"
@@ -303,9 +335,9 @@ function Convert-RegistryValueToSnapshot {
     $value = $RegistryKey.GetValue($ValueName, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
     try {
         $normalizedValue = switch ($valueKind) {
-            # Prevent an empty byte sequence from being unrolled to $null by the switch pipeline.
+            # The leading comma keeps empty and single-item lists as arrays, which the switch would otherwise unroll.
             ([Microsoft.Win32.RegistryValueKind]::Binary) { if ($null -eq $value) { ,@() } else { ,@($value | ForEach-Object { [int]$_ }) } }
-            ([Microsoft.Win32.RegistryValueKind]::MultiString) { @($value) }
+            ([Microsoft.Win32.RegistryValueKind]::MultiString) { if ($null -eq $value) { ,@() } else { ,@($value) } }
             ([Microsoft.Win32.RegistryValueKind]::DWord) { [BitConverter]::ToUInt32([BitConverter]::GetBytes([int32]$value), 0) }
             ([Microsoft.Win32.RegistryValueKind]::QWord) { [BitConverter]::ToUInt64([BitConverter]::GetBytes([int64]$value), 0) }
             default { if ($null -ne $value) { [string]$value } else { $null } }

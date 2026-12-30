@@ -33,6 +33,28 @@ Describe 'Resolve-LanguageFolder' {
     ) {
         Resolve-LanguageFolder -LanguageCode $LanguageCode | Should -Be $Expected
     }
+
+    It 'falls back to en-US for the invalid code <LanguageCode>' -ForEach @(
+        @{ LanguageCode = '*' }
+        @{ LanguageCode = '*-NL' }
+        @{ LanguageCode = 'n?' }
+    ) {
+        Resolve-LanguageFolder -LanguageCode $LanguageCode -LanguagesPath (Join-Path $PSScriptRoot '..\Config\Languages') | Should -Be 'en-US'
+    }
+
+    It 'resolves the Chinese code <LanguageCode> to <Expected>' -ForEach @(
+        @{ LanguageCode = 'zh-HK'; Expected = 'zh-TW' }
+        @{ LanguageCode = 'zh-MO'; Expected = 'zh-TW' }
+        @{ LanguageCode = 'zh-Hant'; Expected = 'zh-TW' }
+        @{ LanguageCode = 'zh-Hant-HK'; Expected = 'zh-TW' }
+        @{ LanguageCode = 'zh-TW'; Expected = 'zh-TW' }
+        @{ LanguageCode = 'zh-SG'; Expected = 'zh-CN' }
+        @{ LanguageCode = 'zh-Hans'; Expected = 'zh-CN' }
+        @{ LanguageCode = 'zh-Hans-HK'; Expected = 'zh-CN' }
+        @{ LanguageCode = 'zh'; Expected = 'zh-CN' }
+    ) {
+        Resolve-LanguageFolder -LanguageCode $LanguageCode -LanguagesPath (Join-Path $PSScriptRoot '..\Config\Languages') | Should -Be $Expected
+    }
 }
 
 Describe 'Import-LanguageFile' {
@@ -57,6 +79,23 @@ Describe 'Import-LanguageFile' {
         $lang = Import-LanguageFile -LanguageCode 'en-US'
 
         $lang.PSObject.Properties['Fallback'] | Should -BeNullOrEmpty
+    }
+
+    Context 'from a folder with brackets in its name' {
+        BeforeAll {
+            $bracketPath = Join-Path $TestDrive 'Win11Debloat [1]'
+            Copy-Item -LiteralPath $script:LanguagesPath -Destination $bracketPath -Recurse
+        }
+
+        It 'loads es-ES for <Case>' -ForEach @(
+            @{ Case = 'an exact match'; LanguageCode = 'es-ES' }
+            @{ Case = 'a language-prefix match'; LanguageCode = 'es-AR' }
+        ) {
+            $lang = Import-LanguageFile -LanguageCode $LanguageCode -LanguagesPath $bracketPath
+
+            $lang.LanguageCode | Should -Be 'es-ES'
+            $lang.Chrome.TitleBarClose | Should -Be 'Cerrar'
+        }
     }
 
     It 'falls back to en-US without warning when the requested language has no folder at all' {
@@ -180,6 +219,16 @@ Describe 'Get-PluralCategory' {
         Get-PluralCategory -LanguageCode 'ru-RU' -Count $Count | Should -Be $Expected
     }
 
+    It 'returns <Expected> for a Hungarian count of <Count>' -ForEach @(
+        @{ Count = 0; Expected = 'other' }
+        @{ Count = 1; Expected = 'one' }
+        @{ Count = 2; Expected = 'other' }
+        @{ Count = 5; Expected = 'other' }
+        @{ Count = 100; Expected = 'other' }
+    ) {
+        Get-PluralCategory -LanguageCode 'hu-HU' -Count $Count | Should -Be $Expected
+    }
+
     It 'returns other for a Korean count of <Count>' -ForEach @(
         @{ Count = 0 }
         @{ Count = 1 }
@@ -204,12 +253,12 @@ Describe 'Get-Translation' {
     }
 
     It 'looks up a Field on a Features entry' {
-        Get-Translation -Key 'DisableTelemetry' -Field 'Label' -Lang $script:EnLang | Should -Be 'Disable telemetry'
-        Get-Translation -Key 'DisableTelemetry' -Field 'ToolTip' -Lang $script:EnLang | Should -Be 'Disables telemetry collection.'
+        Get-Translation -Key 'DisableTelemetry' -Field 'Label' -Section 'Features' -Lang $script:EnLang | Should -Be 'Disable telemetry'
+        Get-Translation -Key 'DisableTelemetry' -Field 'ToolTip' -Section 'Features' -Lang $script:EnLang | Should -Be 'Disables telemetry collection.'
     }
 
     It 'looks up a Field on a Categories entry' {
-        Get-Translation -Key 'PrivacySuggestedContent' -Field 'Label' -Lang $script:EnLang | Should -Be 'Privacy & Suggested Content'
+        Get-Translation -Key 'PrivacySuggestedContent' -Field 'Label' -Section 'Categories' -Lang $script:EnLang | Should -Be 'Privacy & Suggested Content'
     }
 
     It 'looks up a Field on an Apps entry' {
@@ -218,7 +267,7 @@ Describe 'Get-Translation' {
     }
 
     It 'looks up a Field on a UiGroups entry' {
-        Get-Translation -Key 'SearchIcon' -Field 'Label' -Lang $script:EnLang | Should -Be 'Taskbar search style'
+        Get-Translation -Key 'SearchIcon' -Field 'Label' -Section 'UiGroups' -Lang $script:EnLang | Should -Be 'Taskbar search style'
     }
 
     It 'resolves the correct section for a key that exists as both a FeatureId and a GroupId' {
@@ -235,11 +284,16 @@ Describe 'Get-Translation' {
     }
 
     It 'returns the key itself when the field is missing on an entry that exists' {
-        Get-Translation -Key 'DisableTelemetry' -Field 'UndoLabel' -Lang $script:EnLang | Should -Be 'DisableTelemetry'
+        Get-Translation -Key 'DisableTelemetry' -Field 'UndoLabel' -Section 'Features' -Lang $script:EnLang | Should -Be 'DisableTelemetry'
     }
 
     It 'falls back to en-US for a key missing from the active language' {
         Get-Translation -Key 'TitleBarOptions' -Lang $script:EsLang | Should -Be 'Options'
+    }
+
+    It 'falls back to en-US for an app name and description missing from the active language' {
+        Get-Translation -Key 'TestApp.One' -Field 'FriendlyName' -Section 'Apps' -Lang $script:EsLang | Should -Be 'Test App'
+        Get-Translation -Key 'TestApp.One' -Field 'Description' -Section 'Apps' -Lang $script:EsLang | Should -Be 'A test app.'
     }
 
     It 'prefers the active language over the fallback when both have the key' {
@@ -249,6 +303,14 @@ Describe 'Get-Translation' {
     It 'resolves a plural-suffixed key by count, falling back to the bare key' {
         Get-Translation -Key 'AppsSelectedCount' -Count 1 -Lang $script:EnLang | Should -Be '{0} app selected'
         Get-Translation -Key 'AppsSelectedCount' -Count 5 -Lang $script:EnLang | Should -Be '{0} apps selected'
+    }
+
+    It 'uses the plural form of the fallback language when the active language misses a plural key' {
+        # Russian has 'many' for 5 and 'one' for 21, English has 'other' for both.
+        $lang = [PSCustomObject]@{ LanguageCode = 'ru-RU'; Chrome = [PSCustomObject]@{}; Fallback = $script:EnLang }
+
+        Get-Translation -Key 'AppsSelectedCount' -Count 5 -FormatArgs @(5) -Lang $lang | Should -Be '5 apps selected'
+        Get-Translation -Key 'AppsSelectedCount' -Count 21 -FormatArgs @(21) -Lang $lang | Should -Be '21 apps selected'
     }
 
     It 'substitutes FormatArgs into the resolved string' {
@@ -271,43 +333,6 @@ Describe 'Get-Translation' {
 
         $result | Should -Be 'Value is {0} and {1}'
         Should -Invoke Write-Warning -ParameterFilter { $Message -match 'TooManyPlaceholders' } -Times 1 -Exactly
-    }
-}
-
-Describe 'Test-LanguageKeyCoverage' {
-    It 'reports no missing or extra keys when a language is compared against itself' {
-        $coverage = Test-LanguageKeyCoverage -LanguageCode 'en-US'
-
-        $coverage.MissingKeys | Should -BeNullOrEmpty
-        $coverage.ExtraKeys | Should -BeNullOrEmpty
-    }
-
-    It 'flags every key missing from a partially translated language' {
-        $coverage = Test-LanguageKeyCoverage -LanguageCode 'es-ES'
-
-        $coverage.MissingKeys | Should -Contain 'TitleBarOptions'
-        $coverage.MissingKeys | Should -Contain 'AppsSelectedCount_one'
-        $coverage.MissingKeys | Should -Contain 'AppsSelectedCount_other'
-        $coverage.MissingKeys | Should -Contain 'Features.DisableTelemetry.Label'
-        $coverage.MissingKeys | Should -Contain 'Features.DisableTelemetry.ToolTip'
-        $coverage.MissingKeys | Should -Contain 'UiGroups.SearchIcon.Label'
-        $coverage.MissingKeys | Should -Contain 'Categories.PrivacySuggestedContent.Label'
-        $coverage.MissingKeys | Should -Contain 'Apps.TestApp.One.FriendlyName'
-        $coverage.MissingKeys | Should -Contain 'Apps.TestApp.One.Description'
-        $coverage.ExtraKeys | Should -BeNullOrEmpty
-    }
-
-    It 'does not flag a key the target language already has' {
-        $coverage = Test-LanguageKeyCoverage -LanguageCode 'es-ES'
-
-        $coverage.MissingKeys | Should -Not -Contain 'TitleBarClose'
-    }
-
-    It 'resolves a regional variant to its language-prefix match instead of erroring' {
-        $coverage = Test-LanguageKeyCoverage -LanguageCode 'es-AR'
-
-        $coverage.ResolvedLanguageCode | Should -Be 'es-ES'
-        $coverage.MissingKeys | Should -Contain 'TitleBarOptions'
     }
 }
 

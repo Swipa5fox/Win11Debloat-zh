@@ -21,6 +21,9 @@ function Show-MainWindow {
         Stop-TweakStateWait
         Stop-TweakStateProbe -Probe $script:PendingTweakStateProbe
         $script:PendingTweakStateProbe = $null
+        # The CLI takes over when the window fails to open, and checks GuiWindow to see if there is a GUI
+        $script:GuiWindow = $null
+        $script:MainWindow = $null
     }
 }
 
@@ -226,7 +229,7 @@ function Invoke-MainWindowSession {
         $restoreBackupBtn.Add_Click({
             try {
                 $restoreResult = Show-RestoreBackupWindow -Owner $window
-                if ($restoreResult -and $restoreResult.RestoredRegistry -eq $true) {
+                if ($restoreResult -and $restoreResult.RegistryMayHaveChanged -eq $true) {
                     Update-CurrentTweakSystemState -Window $window
 
                     if ($ShowCurrentlyAppliedTweaksCheckBox -and $ShowCurrentlyAppliedTweaksCheckBox.IsChecked -eq $true) {
@@ -382,7 +385,7 @@ function Invoke-MainWindowSession {
     $appSearchPlaceholder = $window.FindName('AppSearchPlaceholder')
 
     $appSearchBox.Add_TextChanged({
-        $searchText = $appSearchBox.Text.ToLower().Trim()
+        $searchText = $appSearchBox.Text.Trim()
         $appSearchPlaceholder.Visibility = if ([string]::IsNullOrWhiteSpace($appSearchBox.Text)) { 'Visible' } else { 'Collapsed' }
 
         foreach ($child in $appsPanel.Children) {
@@ -402,7 +405,7 @@ function Invoke-MainWindowSession {
                 $appName = if ($child.AppName) { $child.AppName } else { '' }
                 $appId = if ($child.Tag) { $child.Tag.ToString() } else { '' }
                 $appDesc = if ($child.AppDescription) { $child.AppDescription } else { '' }
-                if ($appName.ToLower().Contains($searchText) -or $appId.ToLower().Contains($searchText) -or $appDesc.ToLower().Contains($searchText)) {
+                if ((Test-SearchMatch $appName $searchText) -or (Test-SearchMatch $appId $searchText) -or (Test-SearchMatch $appDesc $searchText)) {
                     $child.SetResourceReference([System.Windows.Controls.Control]::BackgroundProperty, 'SearchHighlightColor')
                     $script:AppSearchMatches += $child
                 }
@@ -444,7 +447,7 @@ function Invoke-MainWindowSession {
     })
 
     $tweakSearchBox.Add_TextChanged({
-        $searchText = $tweakSearchBox.Text.ToLower().Trim()
+        $searchText = $tweakSearchBox.Text.Trim()
         $tweakSearchPlaceholder.Visibility = if ([string]::IsNullOrWhiteSpace($tweakSearchBox.Text)) { 'Visible' } else { 'Collapsed' }
 
         Clear-TweakHighlights -Window $window
@@ -467,16 +470,16 @@ function Invoke-MainWindowSession {
                         $controlToHighlight = $null
 
                         if ($control -is [System.Windows.Controls.CheckBox]) {
-                            if ($control.Content.ToString().ToLower().Contains($searchText)) {
+                            if (Test-SearchMatch $control.Content.ToString() $searchText) {
                                 $matchFound = $true
                                 $controlToHighlight = $control
                             }
                         }
                         elseif ($control -is [System.Windows.Controls.Border] -and $control.Name -like '*_LabelBorder') {
-                            $labelText = if ($control.Child) { $control.Child.Text.ToLower() } else { "" }
+                            $labelText = if ($control.Child) { $control.Child.Text } else { "" }
                             $comboBox = if ($i + 1 -lt $controlsList.Count -and $controlsList[$i + 1] -is [System.Windows.Controls.ComboBox]) { $controlsList[$i + 1] } else { $null }
 
-                            if ($labelText.Contains($searchText) -or ($comboBox -and (Test-ComboBoxContainsMatch -ComboBox $comboBox -SearchText $searchText))) {
+                            if ((Test-SearchMatch $labelText $searchText) -or ($comboBox -and (Test-ComboBoxContainsMatch -ComboBox $comboBox -SearchText $searchText))) {
                                 $matchFound = $true
                                 $controlToHighlight = $control
                             }
@@ -663,7 +666,7 @@ function Invoke-MainWindowSession {
     # ---- Review Changes link ----
     $reviewChangesBtn.Add_Click({
         Hide-Bubble
-        Invoke-ShowChangesOverview -Window $window -AppsPanel $appsPanel -ShowCurrentlyAppliedTweaksCheckBox $ShowCurrentlyAppliedTweaksCheckBox
+        Invoke-ShowChangesOverview -Window $window -AppsPanel $appsPanel
     })
 
     # ---- Windows Defender module ----
@@ -675,7 +678,6 @@ function Invoke-MainWindowSession {
 
         Hide-Bubble -Immediate
 
-        $showAppliedTweaksMode = ($ShowCurrentlyAppliedTweaksCheckBox -and $ShowCurrentlyAppliedTweaksCheckBox.IsChecked -eq $true)
         $selectedForwardFeatureIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
 
         # App Removal - collect selected apps
@@ -703,7 +705,7 @@ function Invoke-MainWindowSession {
         }
 
         # Apply dynamic tweaks
-        foreach ($tweakAction in @(Get-PendingTweakActions -Window $window -ShowAppliedTweaksMode:$showAppliedTweaksMode)) {
+        foreach ($tweakAction in @(Get-PendingTweakActions -Window $window)) {
             if ($tweakAction.Action -eq 'Apply') {
                 Add-Parameter $tweakAction.FeatureId
                 $null = $selectedForwardFeatureIds.Add([string]$tweakAction.FeatureId)

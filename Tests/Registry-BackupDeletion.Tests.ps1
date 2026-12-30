@@ -1,4 +1,5 @@
 BeforeAll {
+    . (Join-Path $PSScriptRoot '..\Scripts\Features\Backup-RegistryFeatureSelection.ps1')
     . (Join-Path $PSScriptRoot '..\Scripts\FileIO\Import-JsonFile.ps1')
     . (Join-Path $PSScriptRoot '..\Scripts\FileIO\Import-LanguageFile.ps1')
     . (Join-Path $PSScriptRoot '..\Scripts\Helpers\Registry-PathHelpers.ps1')
@@ -26,6 +27,42 @@ Describe 'Registry backup deletion permissions' {
         foreach ($feature in $script:FeatureCatalog.Features) {
             $script:Features[$feature.FeatureId] = $feature
         }
+    }
+
+    It 'keeps Defender sample submission data from backups made when telemetry disabled it (target: <Target>, undo: <Undo>)' -ForEach @(
+        @{ Target = 'CurrentUser'; Undo = $false }
+        @{ Target = 'CurrentUser'; Undo = $true }
+        @{ Target = 'DefaultUserProfile'; Undo = $false }
+    ) {
+        $applyIds = @(if (-not $Undo) { 'DisableTelemetry' })
+        $undoIds = @(if ($Undo) { 'DisableTelemetry' })
+        $snapshot = [PSCustomObject]@{
+            Path = 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet'
+            Exists = $false; Values = @(); SubKeys = @()
+        }
+        $errors = New-Object 'System.Collections.Generic.List[string]'
+        $planMap = Get-RegistryBackupValidationPlanMap -SelectedFeatureIds $applyIds -SelectedUndoFeatureIds $undoIds -Target $Target -Errors $errors
+
+        $converted = @(ConvertTo-CompatibleRegistryKeySnapshots -RegistryKeys @($snapshot) -PlanMap $planMap)
+
+        $errors | Should -BeNullOrEmpty
+        $converted | Should -HaveCount 1
+        $converted[0].Values.Name | Should -Be 'SubmitSamplesConsent'
+        $converted[0].Values.Exists | Should -BeFalse
+        Test-RegistryBackupAgainstAllowList -RegistryKeys $converted -PlanMap $planMap | Should -BeNullOrEmpty
+    }
+
+    It 'only includes Defender sample submission in new backups when that feature is selected' {
+        $spynetPath = 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet'
+        $telemetry = @($script:Features['DisableTelemetry'])
+        $defender = @($script:Features['DisableDefenderSampleSubmission'])
+
+        foreach ($sysprep in $false, $true) {
+            (Get-RegistryBackupCapturePlans -SelectedRegistryFeatures $telemetry -UseSysprepRegFiles:$sysprep).Path | Should -Not -Contain $spynetPath
+            (Get-RegistryBackupCapturePlans -SelectedRegistryFeatures $defender -UseSysprepRegFiles:$sysprep).Path | Should -Contain $spynetPath
+        }
+        (Get-RegistryBackupCapturePlans -UndoRegistryFeatures $telemetry).Path | Should -Not -Contain $spynetPath
+        (Get-RegistryBackupCapturePlans -UndoRegistryFeatures $defender).Path | Should -Contain $spynetPath
     }
 
     It 'skips retired Drag Tray data in an existing backup (undo: <Undo>, absent key: <Absent>)' -ForEach @(
@@ -82,7 +119,9 @@ Describe 'Registry backup deletion permissions' {
             })
         }
 
-        (ConvertTo-NormalizedRegistryBackup -Backup $backup).RegistryKeys | Should -BeNullOrEmpty
+        $normalized = ConvertTo-NormalizedRegistryBackup -Backup $backup
+        $normalized.RegistryKeys | Should -BeNullOrEmpty
+        $normalized.SkippedEntryCount | Should -Be 3
         Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like "*feature 'RetiredOne'*" }
         Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like "*feature 'RetiredTwo'*" }
         Should -Invoke Write-Warning -Times 3 -Exactly -ParameterFilter { $Message -like '*registry value*' }
@@ -165,6 +204,34 @@ Describe 'Registry backup deletion permissions' {
         $applyErrors | Should -HaveCount 1
         $applyErrors[0] | Should -BeLike '*unauthorized registry key deletion*'
         $undoErrors | Should -BeNullOrEmpty
+    }
+
+    It 'only restores the Brave policies that DisableBraveBloat sets from an undo backup' {
+        $path = 'HKEY_LOCAL_MACHINE\Software\Policies\BraveSoftware\Brave'
+        $backup = [PSCustomObject]@{
+            Version = '1.0'; BackupType = 'RegistryState'; Target = 'DefaultUserProfile'
+            SelectedFeatures = @(); SelectedUndoFeatures = @('DisableBraveBloat')
+            RegistryKeys = @([PSCustomObject]@{
+                Path = $path; Exists = $true
+                Values = @(
+                    [PSCustomObject]@{ Name = 'BraveVPNDisabled'; Exists = $true; Kind = 'DWord'; Data = 1 }
+                    [PSCustomObject]@{ Name = 'HomepageLocation'; Exists = $true; Kind = 'String'; Data = 'https://example.com' }
+                )
+                SubKeys = @([PSCustomObject]@{
+                    Path = "$path\ExtensionInstallForcelist"; Exists = $true; SubKeys = @()
+                    Values = @([PSCustomObject]@{ Name = '1'; Exists = $true; Kind = 'String'; Data = 'extension' })
+                })
+            })
+        }
+
+        $normalized = ConvertTo-NormalizedRegistryBackup -Backup $backup
+
+        $normalized.RegistryKeys | Should -HaveCount 1
+        $normalized.RegistryKeys[0].Values.Name | Should -Be 'BraveVPNDisabled'
+        $normalized.RegistryKeys[0].SubKeys | Should -BeNullOrEmpty
+        $normalized.SkippedEntryCount | Should -Be 2
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*HomepageLocation*' }
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*ExtensionInstallForcelist*' }
     }
 
     It 'uses <Target> registry paths for deletion validation' -ForEach @(
@@ -725,7 +792,7 @@ Describe 'Executable registry restore confirmation' {
         Should -Invoke Invoke-WithLoadedRestoreHive -Times 0 -Exactly
     }
 
-    It 'skips <Case> with a warning and never restores it or asks for confirmation' -ForEach @(
+    It 'skips <Case> with a warning and reports that nothing is left to restore' -ForEach @(
         @{ Case = 'an unauthorized path' }
         @{ Case = 'an unauthorized value name' }
     ) {
@@ -738,13 +805,38 @@ Describe 'Executable registry restore confirmation' {
             $backup.RegistryKeys[0].Values[0].Name = 'Unrelated'
         }
 
-        $result = Restore-RegistryBackupState -Backup $backup -ConfirmUntrustedValues { throw 'Confirmation must not be reached' }
+        { Restore-RegistryBackupState -Backup $backup -ConfirmUntrustedValues { throw 'Confirmation must not be reached' } } |
+            Should -Throw (Get-Translation -Key 'RestoreNoRestorableChangesError')
 
-        $result.Result | Should -BeTrue
         Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like 'Skipping unknown backup registry value *Unrelated*' }
         Should -Invoke Write-Error -Times 0 -Exactly
         Should -Invoke Restore-RegistryKeySnapshot -Times 0 -Exactly
-        Should -Invoke Invoke-WithLoadedRestoreHive -Times 1 -Exactly -ParameterFilter { @($ArgumentObject.RegistryKeys).Count -eq 0 }
+        Should -Invoke Invoke-WithLoadedRestoreHive -Times 0 -Exactly
+    }
+
+    It 'still restores the known entries when only some are skipped' {
+        Mock Write-Warning {}
+        $backup = New-ExecutableTestBackup
+        $backup.RegistryKeys += (New-ExecutableTestBackup -Path 'HKEY_LOCAL_MACHINE\Software\Unrelated').RegistryKeys
+
+        (Restore-RegistryBackupState -Backup $backup -ConfirmUntrustedValues { $true }).Result | Should -BeTrue
+
+        Should -Invoke Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like 'Skipping unknown backup registry value *Unrelated*' }
+        Should -Invoke Restore-RegistryKeySnapshot -Times 1 -Exactly
+    }
+
+    It 'reports a Start recommendations backup from version 2026.06.10 as not restorable (WhatIf: <WhatIf>)' -ForEach @(
+        @{ WhatIf = $false }
+        @{ WhatIf = $true }
+    ) {
+        Mock Write-Warning {}
+        if ($WhatIf) { $script:Params = @{ WhatIf = $true } }
+        $backup = New-ExecutableTestBackup -FeatureId 'DisableStartRecommended' -Path 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer' -Name 'HideRecommendedSection' -Data 1 -Kind 'DWord'
+
+        { Restore-RegistryBackupState -Backup $backup } | Should -Throw (Get-Translation -Key 'RestoreNoRestorableChangesError')
+
+        Should -Invoke Restore-RegistryKeySnapshot -Times 0 -Exactly
+        Should -Invoke Invoke-WithLoadedRestoreHive -Times 0 -Exactly
     }
 
     It 'does not permit overriding <Case>' -ForEach @(

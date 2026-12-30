@@ -3,7 +3,7 @@
     Restarts Windows Explorer to apply system changes.
 
     .DESCRIPTION
-    Restarts the Explorer process to ensure all UI modifications take effect. Shows a warning if any of the applied features require a reboot to take full effect.
+    Restarts the Explorer process to ensure all UI modifications take effect.
 #>
 function Invoke-RestartExplorer {
     if ($script:Params.ContainsKey("WhatIf")) {
@@ -16,11 +16,6 @@ function Invoke-RestartExplorer {
     if ($script:Params.ContainsKey('SkipExplorerRestart')) {
         Write-Host "Explorer process restart was skipped, please manually reboot your PC to apply all changes" -ForegroundColor Yellow
         return
-    }
-
-    $rebootFeatures = Get-RebootFeatureLabels
-    foreach ($displayLabel in $rebootFeatures) {
-        Write-Host "Warning: '$displayLabel' requires a reboot to take full effect" -ForegroundColor Yellow
     }
 
     # Only restart if the PowerShell process matches the OS architecture.

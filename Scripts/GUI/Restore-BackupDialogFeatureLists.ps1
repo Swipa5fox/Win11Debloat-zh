@@ -18,59 +18,44 @@ function New-RestoreDialogState {
 
 <#
     .SYNOPSIS
-        Looks up a feature definition by ID from the provided feature catalog.
-
-    .PARAMETER FeatureId
-        The identifier to search for (e.g. 'DisableTelemetry').
-
-    .PARAMETER Features
-        A hashtable loaded from Features.json (FeatureId -> feature object).
-#>
-function Get-RestoreDialogFeatureDefinition {
-    param(
-        [string]$FeatureId,
-        [hashtable]$Features
-    )
-
-    if ([string]::IsNullOrWhiteSpace($FeatureId) -or -not $Features) {
-        return $null
-    }
-
-    if ($Features.ContainsKey($FeatureId)) {
-        return $Features[$FeatureId]
-    }
-
-    return $null
-}
-
-<#
-    .SYNOPSIS
-        Determines whether a feature can be automatically reverted via registry restore.
+        Tests whether a registry backup contains at least one registry entry of a feature.
 
     .DESCRIPTION
-        Returns $true when the feature has a non-empty RegistryKey, indicating
-        an apply .reg file exists that can be undone automatically. Features
-        with custom logic (no RegistryKey) must be manually reverted.
+        A backup can lack them when the feature has no registry settings, or got them in a later
+        version than the one that made the backup.
 
-    .PARAMETER FeatureId
-        The feature identifier to check.
+    .PARAMETER Feature
+        The feature definition from Features.json.
 
-    .PARAMETER Features
-        A hashtable loaded from Features.json.
+    .PARAMETER Target
+        The Target of the backup.
+
+    .PARAMETER SavedValueNames
+        The value names in the backup, by normalized registry path.
+
+    .PARAMETER Undo
+        Checks the registry entries that undoing the feature changes, instead of applying it.
 #>
-function Test-RestoreDialogFeatureCanAutoRevert {
+function Test-FeatureInRegistryBackup {
     param(
-        [string]$FeatureId,
-        [hashtable]$Features
+        [Parameter(Mandatory)]
+        $Feature,
+        [string]$Target,
+        [Parameter(Mandatory)]
+        [hashtable]$SavedValueNames,
+        [switch]$Undo
     )
 
-    if ([string]::IsNullOrWhiteSpace($FeatureId)) {
-        return $false
-    }
+    $useSysprepRegFiles = ($Target -eq 'DefaultUserProfile') -or ($Target -like 'User:*')
+    $plans = if ($Undo) { Get-RegistryBackupCapturePlans -UndoRegistryFeatures @($Feature) -UseSysprepRegFiles:$useSysprepRegFiles }
+    else { Get-RegistryBackupCapturePlans -SelectedRegistryFeatures @($Feature) -UseSysprepRegFiles:$useSysprepRegFiles }
 
-    $featureDefinition = Get-RestoreDialogFeatureDefinition -FeatureId $FeatureId -Features $Features
-    if ($featureDefinition) {
-        return -not [string]::IsNullOrWhiteSpace([string]$featureDefinition.RegistryKey)
+    foreach ($plan in $plans) {
+        $path = Get-NormalizedRegistryPathKey -Path $plan.Path
+        if (-not $SavedValueNames.ContainsKey($path)) { continue }
+        if ($plan.CaptureAllValues) { return $true }
+        # Other features can use the same key, so also look for a value of this feature
+        if (@($plan.ValueNames | Where-Object { $SavedValueNames[$path] -contains $_ }).Count -gt 0) { return $true }
     }
 
     return $false
@@ -78,204 +63,44 @@ function Test-RestoreDialogFeatureCanAutoRevert {
 
 <#
     .SYNOPSIS
-        Resolves a human-readable label for a feature shown in the restore dialog.
+        Builds the lists of changes shown before a registry backup is restored.
 
     .DESCRIPTION
-        Returns the feature's translated Label when found, falling back to the
-        raw FeatureId string. For null/empty FeatureIds returns the translated
-        "unknown feature" placeholder.
+        The backup reverts the features in Reverted, which were applied, and re-applies the
+        ones in Reapplied, which were undone. NonRevertible holds features without any registry
+        settings in the backup. Features without a Category are not shown.
 
-    .PARAMETER FeatureId
-        The feature identifier to resolve a label for.
+    .PARAMETER SelectedBackup
+        A backup returned by Import-RegistryBackup, which removes invalid and duplicate IDs.
 
     .PARAMETER Features
-        A hashtable loaded from Features.json.
-#>
-function Get-RestoreDialogFeatureDisplayLabel {
-    param(
-        [string]$FeatureId,
-        [hashtable]$Features
-    )
-
-    if ([string]::IsNullOrWhiteSpace($FeatureId)) {
-        return Get-Translation -Key 'RestoreUnknownFeature'
-    }
-
-    $featureDefinition = Get-RestoreDialogFeatureDefinition -FeatureId $FeatureId -Features $Features
-    if ($featureDefinition) {
-        return Get-Translation -Key $FeatureId -Field 'Label' -Section 'Features'
-    }
-
-    return $FeatureId
-}
-
-<#
-    .SYNOPSIS
-        Checks whether a feature should appear in the restore dialog's overview list.
-
-    .DESCRIPTION
-        A feature is considered visible when it exists in the catalog and has
-        a non-empty Category (meaning it belongs to a UI grouping). Features
-        without a Category are hidden from the overview.
-
-    .PARAMETER FeatureId
-        The feature identifier to check.
-
-    .PARAMETER Features
-        A hashtable loaded from Features.json.
-#>
-function Test-RestoreDialogFeatureVisibleInOverview {
-    param(
-        [string]$FeatureId,
-        [hashtable]$Features
-    )
-
-    if ([string]::IsNullOrWhiteSpace($FeatureId)) {
-        return $false
-    }
-
-    $featureDefinition = Get-RestoreDialogFeatureDefinition -FeatureId $FeatureId -Features $Features
-    if (-not $featureDefinition) {
-        return $false
-    }
-
-    return -not [string]::IsNullOrWhiteSpace([string]$featureDefinition.Category)
-}
-
-<#
-    .SYNOPSIS
-        Extracts deduplicated forward (apply) feature IDs from a backup payload.
-
-    .PARAMETER SelectedBackup
-        The parsed backup object containing a SelectedFeatures property.
-#>
-function Get-SelectedForwardFeatureIdsFromBackup {
-    param($SelectedBackup)
-
-    $selectedFeatureIds = New-Object System.Collections.Generic.List[string]
-    $seenSelectedFeatureIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
-
-    foreach ($featureId in @($SelectedBackup.SelectedFeatures)) {
-        if ([string]::IsNullOrWhiteSpace([string]$featureId)) {
-            continue
-        }
-
-        $normalizedId = [string]$featureId
-        if ($seenSelectedFeatureIds.Add($normalizedId)) {
-            $selectedFeatureIds.Add($normalizedId)
-        }
-    }
-
-    return @($selectedFeatureIds.ToArray())
-}
-
-<#
-    .SYNOPSIS
-        Extracts deduplicated undo feature IDs from a backup payload.
-
-    .PARAMETER SelectedBackup
-        The parsed backup object containing a SelectedUndoFeatures property.
-#>
-function Get-SelectedUndoFeatureIdsFromBackup {
-    param($SelectedBackup)
-
-    $selectedUndoFeatureIds = New-Object System.Collections.Generic.List[string]
-    $seenUndoFeatureIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
-
-    foreach ($featureId in @($SelectedBackup.SelectedUndoFeatures)) {
-        if ([string]::IsNullOrWhiteSpace([string]$featureId)) {
-            continue
-        }
-
-        $normalizedId = [string]$featureId
-        if ($seenUndoFeatureIds.Add($normalizedId)) {
-            $selectedUndoFeatureIds.Add($normalizedId)
-        }
-    }
-
-    return @($selectedUndoFeatureIds.ToArray())
-}
-
-<#
-    .SYNOPSIS
-        Merges forward and undo feature IDs from a backup into a single deduplicated list.
-
-    .PARAMETER SelectedBackup
-        The parsed backup object containing SelectedFeatures and SelectedUndoFeatures.
-#>
-function Get-CombinedSelectedFeatureIdsFromBackup {
-    param($SelectedBackup)
-
-    $featureIds = New-Object System.Collections.Generic.List[string]
-    $seenIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
-
-    foreach ($featureId in @(Get-SelectedForwardFeatureIdsFromBackup -SelectedBackup $SelectedBackup) + @(Get-SelectedUndoFeatureIdsFromBackup -SelectedBackup $SelectedBackup)) {
-        if ([string]::IsNullOrWhiteSpace([string]$featureId)) {
-            continue
-        }
-
-        $normalizedId = [string]$featureId
-        if ($seenIds.Add($normalizedId)) {
-            $featureIds.Add($normalizedId)
-        }
-    }
-
-    return @($featureIds.ToArray())
-}
-
-<#
-    .SYNOPSIS
-        Convenience wrapper that returns all combined feature IDs from a backup.
-
-    .PARAMETER SelectedBackup
-        The parsed backup object.
-#>
-function Get-SelectedFeatureIdsFromBackup {
-    param($SelectedBackup)
-
-    return @(Get-CombinedSelectedFeatureIdsFromBackup -SelectedBackup $SelectedBackup)
-}
-
-<#
-    .SYNOPSIS
-        Splits selected feature IDs into revertible and non-revertible lists for display.
-
-    .DESCRIPTION
-        Iterates the provided feature IDs, filters to those visible in the overview,
-        and separates them into auto-revertible (has a RegistryKey) and non-revertible
-        (requires manual undo) buckets. Each entry includes a display label.
-
-    .PARAMETER SelectedFeatureIds
-        The list of feature IDs to categorize.
-
-    .PARAMETER Features
-        A hashtable loaded from Features.json.
+        A hashtable loaded from Features.json (FeatureId -> feature object).
 #>
 function Get-RestoreBackupFeatureLists {
     param(
-        [string[]]$SelectedFeatureIds,
+        $SelectedBackup,
         [hashtable]$Features
     )
 
-    $revertibleFeaturesList = @()
-    $nonRevertibleFeaturesList = @()
+    $lists = [PSCustomObject]@{ Reverted = @(); Reapplied = @(); NonRevertible = @() }
+    $appliedIds = @($SelectedBackup.SelectedFeatures)
+    $undoneIds = @($SelectedBackup.SelectedUndoFeatures | Where-Object { $appliedIds -notcontains $_ })
 
-    foreach ($featureId in $SelectedFeatureIds) {
-        if (-not (Test-RestoreDialogFeatureVisibleInOverview -FeatureId $featureId -Features $Features)) {
-            continue
-        }
-
-        $displayItem = [PSCustomObject]@{ DisplayText = "- $(Get-RestoreDialogFeatureDisplayLabel -FeatureId $featureId -Features $Features)" }
-        if (Test-RestoreDialogFeatureCanAutoRevert -FeatureId $featureId -Features $Features) {
-            $revertibleFeaturesList += $displayItem
-        }
-        else {
-            $nonRevertibleFeaturesList += $displayItem
-        }
+    $savedValueNames = New-RegistryNameMap
+    foreach ($snapshot in @($SelectedBackup.RegistryKeys | Where-Object { $_ })) {
+        $savedValueNames[(Get-NormalizedRegistryPathKey -Path $snapshot.Path)] = @($snapshot.Values | ForEach-Object { $_.Name })
     }
 
-    return [PSCustomObject]@{
-        Revertible = @($revertibleFeaturesList)
-        NonRevertible = @($nonRevertibleFeaturesList)
+    foreach ($featureId in $appliedIds + $undoneIds) {
+        $isApplied = $appliedIds -contains $featureId
+        $feature = $Features[$featureId]
+        if (-not $feature -or [string]::IsNullOrWhiteSpace([string]$feature.Category)) { continue }
+
+        $listName = if (-not (Test-FeatureInRegistryBackup -Feature $feature -Target $SelectedBackup.Target -SavedValueNames $savedValueNames -Undo:(-not $isApplied))) { 'NonRevertible' }
+        elseif ($isApplied) { 'Reverted' }
+        else { 'Reapplied' }
+        $lists.$listName += [PSCustomObject]@{ DisplayText = "- $(Get-Translation -Key $featureId -Field 'Label' -Section 'Features')" }
     }
+
+    return $lists
 }

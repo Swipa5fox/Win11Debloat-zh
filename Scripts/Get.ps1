@@ -27,7 +27,9 @@
     [switch]$EnableWindowsSandbox,
     [switch]$EnableWindowsSubsystemForLinux,
     [switch]$DisableTelemetry,
+    [switch]$DisableDefenderSampleSubmission,
     [switch]$DisableFastStartup,
+    [switch]$DisableEdgeStartup,
     [switch]$DisableStartupDelay,
     [switch]$DisableBitlockerAutoEncryption,
     [switch]$DisableModernStandbyNetworking,
@@ -39,6 +41,7 @@
     [switch]$DisableDeliveryOptimization,
     [switch]$DisableDeviceAutoAppDownload,
     [switch]$DisableBing,
+    [switch]$DisableCloudSearch,
     [switch]$DisableStoreSearchSuggestions,
     [switch]$DisableDesktopSpotlight,
     [switch]$HideDesktopSpotlightIcon,
@@ -48,7 +51,9 @@
     [switch]$DisableLocationServices,
     [switch]$DisableFindMyDevice,
     [switch]$DisableEdgeAds,
+    [switch]$DisableBackgroundApps,
     [switch]$DisableBraveBloat,
+    [switch]$DisableLockScreen,
     [switch]$DisableSettings365Ads,
     [switch]$DisableSettingsHome,
     [switch]$ShowHiddenFolders,
@@ -66,8 +71,10 @@
     [switch]$DisableStartRecommended,
     [switch]$DisableStartAllApps, [switch]$StartAllAppsCategory, [switch]$StartAllAppsGrid, [switch]$StartAllAppsList,
     [switch]$DisableStartPhoneLink,
+    [switch]$HideStartUserInformation,
     [switch]$DisableStartWebView2,
     [switch]$DisableCopilot,
+    [switch]$DisableOfficeCopilot,
     [switch]$DisableRecall,
     [switch]$DisableClickToDo, # Deprecated: now part of DisableRecall
     [switch]$DisableAISvcAutoStart,
@@ -86,6 +93,7 @@
     [switch]$RevertContextMenu,
     [switch]$DisableMouseAcceleration,
     [switch]$DisableStickyKeys,
+    [switch]$EnableNumLock, [switch]$DisableNumLock,
     [switch]$DisableWindowSnapping,
     [switch]$DisableSnapAssist,
     [switch]$DisableSnapLayouts,
@@ -103,6 +111,7 @@
     [switch]$HideIncludeInLibrary,
     [switch]$HideGiveAccessTo,
     [switch]$HideShare,
+    [switch]$DisableExplorerPreloading,
     [switch]$ShowDriveLettersFirst,
     [switch]$ShowDriveLettersLast,
     [switch]$ShowNetworkDriveLettersFirst,
@@ -111,6 +120,7 @@
     [switch]$AcceptDefenderRemovalRisk,
     [switch]$VerifyDefenderRemoval
 )
+
 
 # This launcher is distributed on its own and downloads the project, so it can run with no
 # Config/Languages folder anywhere near it. It lives inside the project tree too, though, so the
@@ -153,8 +163,10 @@ $forkRepository = 'Swipa5fox/Win11Debloat-zh'
 # Check if current PowerShell environment is limited by security policies
 if ($ExecutionContext.SessionState.LanguageMode -ne "FullLanguage") {
     Write-Error (Get-ConsoleText "Win11Debloat is unable to run on your system, PowerShell execution is restricted by security policies")
-    Write-Output (Get-ConsoleText "Press any key to exit...")
-    $null = [System.Console]::ReadKey()
+    if (-not $Silent) {
+        Write-Output (Get-ConsoleText "Press enter to exit...")
+        Read-Host | Out-Null
+    }
     Exit 1
 }
 
@@ -163,7 +175,8 @@ Write-Output "------------------------------------------------------------------
 Write-Output (Get-ConsoleText " Win11Debloat Script")
 Write-Output "-------------------------------------------------------------------------------------------"
 
-$tempRootPath = $env:TEMP
+# For SYSTEM, GetTempPath returns the protected C:\Windows\SystemTemp, while TEMP is a folder that every user can write to
+$tempRootPath = [System.IO.Path]::GetTempPath()
 $tempWorkPath = Join-Path $tempRootPath 'Win11Debloat'
 $tempArchivePath = Join-Path $tempRootPath 'win11debloat.zip'
 
@@ -183,24 +196,38 @@ function Test-FileHashMatch([string]$Path, [string]$ExpectedHash) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ieq $ExpectedHash
 }
 
-# Names of the release assets the archive is verified with. When a release does not publish both, the source archive
-# GitHub generates for the release is downloaded as before, without a checksum to compare it to.
+# Show an error, wait for enter unless the run is silent, and exit
+function Exit-WithError([string]$Message, [System.Management.Automation.ErrorRecord]$ErrorRecord) {
+    Write-Host (Get-ConsoleText $Message) -ForegroundColor Red
+    if ($ErrorRecord) {
+        Write-Error -ErrorRecord $ErrorRecord -ErrorAction Continue
+    }
+    if (-not $Silent) {
+        Write-Output ""
+        Write-Output (Get-ConsoleText "Press enter to exit...")
+        # Read-Host throws in a non-interactive session, which would skip the exit
+        try { Read-Host | Out-Null } catch {}
+    }
+    Exit 1
+}
+
+# Release assets used to verify the download
 $releaseArchiveName = 'Win11Debloat.zip'
 $releaseChecksumsName = 'SHA256SUMS'
 $expectedArchiveHash = $null
 
+# Drawing the progress bar slows down the download
+$ProgressPreference = 'SilentlyContinue'
+
 # Download Win11Debloat from GitHub as a zip archive.
 try {
     if ($Dev) {
+        # Dev version has no published checksum and is not verified
         Write-Output (Get-ConsoleText "> Downloading development version of Win11Debloat...")
         $sourceUri = "https://github.com/Raphire/Win11Debloat/archive/refs/heads/master.zip"
-    }
-    else {
+    } else {
         Write-Output (Get-ConsoleText "> Downloading Win11Debloat...")
-        # This fork publishes its own releases; they carry the same Win11Debloat.zip plus SHA256SUMS
-        # pair upstream ships, so the checksum below is verified against our build, not upstream's.
         $release = Invoke-RestMethod "https://api.github.com/repos/$forkRepository/releases/latest"
-        $sourceUri = $release.zipball_url
 
         $archiveAsset = @($release.assets | Where-Object { $_.name -ceq $releaseArchiveName }) | Select-Object -First 1
         $checksumsAsset = @($release.assets | Where-Object { $_.name -ceq $releaseChecksumsName }) | Select-Object -First 1
@@ -208,88 +235,100 @@ try {
             $checksumsPath = Join-Path $tempRootPath 'win11debloat.sha256sums'
             Invoke-RestMethod $checksumsAsset.browser_download_url -OutFile $checksumsPath
             $expectedArchiveHash = Get-ExpectedFileHash ([System.IO.File]::ReadAllText($checksumsPath)) $releaseArchiveName
-            Remove-Item $checksumsPath -Force
-            if (-not $expectedArchiveHash) {
-                throw "$releaseChecksumsName does not list $releaseArchiveName."
-            }
-            $sourceUri = $archiveAsset.browser_download_url
+            Remove-Item -LiteralPath $checksumsPath -Force
         }
-        else {
-            Write-Warning (Get-ConsoleText 'This release does not publish both Win11Debloat.zip and SHA256SUMS. Downloading the source archive without SHA-256 verification.')
+
+        # Exit if the release can't be verified
+        if (-not $expectedArchiveHash) {
+            Exit-WithError "Unable to verify the download, the latest release is missing required files."
         }
+
+        $sourceUri = $archiveAsset.browser_download_url
     }
     Invoke-RestMethod $sourceUri -OutFile $tempArchivePath
 }
 catch {
-    Write-Host (Get-ConsoleText "Unable to fetch required files from GitHub. Please check your internet connection and try again.") -ForegroundColor Red
-    Write-Error -ErrorRecord $_
-    Write-Output ""
-    Write-Output (Get-ConsoleText "Press enter to exit...")
-    Read-Host | Out-Null
-    Exit 1
+    Exit-WithError "Unable to fetch required files from GitHub. Please check your internet connection and try again." $_
 }
 
 # Do not use an archive that differs from the checksum published with the release
-if ($expectedArchiveHash -and -not (Test-FileHashMatch $tempArchivePath $expectedArchiveHash)) {
-    Remove-Item $tempArchivePath -Force
-    Write-Host (Get-ConsoleText "The downloaded Win11Debloat archive does not match the SHA-256 checksum published with the release.") -ForegroundColor Red
-    Write-Output ""
-    Write-Output (Get-ConsoleText "Press enter to exit...")
-    Read-Host | Out-Null
-    Exit 1
+if (-not $Dev -and -not (Test-FileHashMatch $tempArchivePath $expectedArchiveHash)) {
+    Remove-Item -LiteralPath $tempArchivePath -Force
+    Exit-WithError "The downloaded Win11Debloat archive does not match the SHA-256 checksum published with the release."
 }
 
-# Remove old script files if they exist, but keep logs and backups
-if (Test-Path $tempWorkPath) {
-    Write-Output ""
-    Write-Output (Get-ConsoleText "> Cleaning up old script files...")
+# Stop on any error here, otherwise old files could stay in place and be launched instead of the downloaded ones
+try {
+    # Remove old script files if they exist, but keep logs and backups
+    $workFolder = Get-Item -LiteralPath $tempWorkPath -Force -ErrorAction SilentlyContinue
+    if ($workFolder) {
+        if ($workFolder.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+            throw "The folder '$tempWorkPath' is a link to another location. Remove the link and try again."
+        }
 
-    Get-ChildItem -Path $tempWorkPath -Exclude Config,Logs,Backups | Remove-Item -Recurse -Force
-}
+        Write-Output ""
+        Write-Output (Get-ConsoleText "> Cleaning up old script files...")
 
-$configDir = Join-Path $tempWorkPath 'Config'
-$backupDir = Join-Path $tempWorkPath 'ConfigOld'
+        Get-ChildItem -LiteralPath $tempWorkPath -Force -ErrorAction Stop |
+            Where-Object { $_.Name -notin 'Logs', 'Backups', 'Config', 'ConfigOld' } |
+            Remove-Item -Recurse -Force -ErrorAction Stop
+    }
 
-# Temporarily move existing config files if they exist to prevent them from being overwritten by the new script files, will be moved back after the new script is unpacked
-if (Test-Path "$configDir") {
-    Write-Output ""
-    Write-Output (Get-ConsoleText "> Backing up existing config files...")
+    # Temporarily move existing config files if they exist to prevent them from being overwritten by the new script files, will be moved back after the new script is unpacked
+    $configDir = Join-Path $tempWorkPath 'Config'
+    $backupDir = Join-Path $tempWorkPath 'ConfigOld'
+    if (Test-Path -LiteralPath $configDir) {
+        Write-Output ""
+        Write-Output (Get-ConsoleText "> Backing up existing config files...")
 
-    New-Item -ItemType Directory -Path "$backupDir" -Force | Out-Null
+        New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
 
-    $filesToKeep = @(
-        'LastUsedSettings.json'
-    )
+        $filesToKeep = @(
+            'LastUsedSettings.json'
+        )
 
-    Get-ChildItem -Path "$configDir" -Recurse | Where-Object { $_.Name -in $filesToKeep } | Move-Item -Destination "$backupDir"
+        Get-ChildItem -LiteralPath $configDir -Recurse | Where-Object { $_.Name -in $filesToKeep } | Move-Item -Destination $backupDir
 
-    Remove-Item "$configDir" -Recurse -Force
-}
-
-Write-Output ""
-Write-Output (Get-ConsoleText "> Unpacking...")
-
-# Unzip archive to Win11Debloat folder
-Expand-Archive $tempArchivePath $tempWorkPath
-
-# Remove archive
-Remove-Item $tempArchivePath
-
-# Move files
-Get-ChildItem -Path (Join-Path $tempWorkPath '*Win11Debloat-*') -Recurse | Move-Item -Destination $tempWorkPath
-
-# Add existing config files back to Config folder
-if (Test-Path "$backupDir") {
-    if (-not (Test-Path "$configDir")) {
-        New-Item -ItemType Directory -Path "$configDir" -Force | Out-Null
+        Remove-Item -LiteralPath $configDir -Recurse -Force
     }
 
     Write-Output ""
-    Write-Output (Get-ConsoleText "> Restoring existing config files...")
+    Write-Output (Get-ConsoleText "> Unpacking...")
 
-    Get-ChildItem -Path "$backupDir" -Recurse | Move-Item -Destination "$configDir"
-    Remove-Item "$backupDir" -Recurse -Force
+    # Unzip archive to Win11Debloat folder. Expand-Archive reads the destination as a wildcard pattern, so the folder has
+    # to exist and its path has to be escaped.
+    New-Item -ItemType Directory -Path $tempWorkPath -Force -ErrorAction Stop | Out-Null
+    Expand-Archive -LiteralPath $tempArchivePath -DestinationPath ([WildcardPattern]::Escape($tempWorkPath)) -ErrorAction Stop
+
+    # Move files out of the versioned folder in the archive
+    Get-ChildItem -LiteralPath $tempWorkPath -Filter 'Win11Debloat-*' -Directory -ErrorAction Stop |
+        Get-ChildItem -Force -ErrorAction Stop |
+        Move-Item -Destination $tempWorkPath -ErrorAction Stop
+
+    # Add existing config files back to Config folder
+    if (Test-Path -LiteralPath $backupDir) {
+        if (-not (Test-Path -LiteralPath $configDir)) {
+            New-Item -ItemType Directory -Path $configDir -Force | Out-Null
+        }
+
+        Write-Output ""
+        Write-Output (Get-ConsoleText "> Restoring existing config files...")
+
+        Get-ChildItem -LiteralPath $backupDir -Recurse | Move-Item -Destination $configDir
+        Remove-Item -LiteralPath $backupDir -Recurse -Force
+    }
+
+    if (-not (Test-Path -LiteralPath (Join-Path $tempWorkPath 'Win11Debloat.ps1'))) {
+        throw "The downloaded archive does not contain Win11Debloat.ps1."
+    }
 }
+catch {
+    Remove-Item -LiteralPath $tempArchivePath -Force -ErrorAction SilentlyContinue
+    Exit-WithError "Unable to unpack Win11Debloat. If another Win11Debloat window is open, close it and try again." $_
+}
+
+# Remove archive
+Remove-Item -LiteralPath $tempArchivePath -ErrorAction Continue
 
 # Quote a value so it survives CommandLineToArgvW parsing in the child process: double any backslash run that
 # precedes a quote or the closing quote, and escape embedded quotes, before wrapping the value in quotes.
@@ -311,7 +350,12 @@ function Get-LauncherArgumentList([System.Collections.IDictionary]$BoundParamete
             }
         }
         else {
-            "-$($entry.Key) $(Format-LauncherArg ([string]$entry.Value))"
+            $value = [string]$entry.Value
+            # The elevated process starts in another folder, so a relative path would no longer be found
+            if ($value -and $entry.Key -in 'Config', 'LogPath', 'ReplaceStart', 'ReplaceStartAllUsers') {
+                $value = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($value)
+            }
+            "-$($entry.Key) $(Format-LauncherArg $value)"
         }
     }
 }
@@ -340,7 +384,7 @@ $debloatScriptPath = Join-Path $tempWorkPath 'Win11Debloat.ps1'
 $exitCode = 0
 $debloatProcess = $null
 try {
-    $debloatProcess = Start-Process powershell.exe -WindowStyle $windowStyle -PassThru -ArgumentList "-executionpolicy bypass -File `"$debloatScriptPath`" $arguments" -Verb RunAs -ErrorAction Stop
+    $debloatProcess = Start-Process powershell.exe -WindowStyle $windowStyle -PassThru -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$debloatScriptPath`" $arguments" -Verb RunAs -ErrorAction Stop
 }
 catch {
     $exitCode = 1
@@ -353,12 +397,14 @@ if ($null -ne $debloatProcess) {
     $exitCode = $debloatProcess.ExitCode
 }
 
-# Remove all remaining script files, except for logs and backups
-if (Test-Path $tempWorkPath) {
+# Remove all remaining script files, except for logs and backups. An error here must not change the exit code.
+if (Test-Path -LiteralPath $tempWorkPath) {
     Write-Output ""
     Write-Output (Get-ConsoleText "> Cleaning up...")
 
-    Get-ChildItem -Path $tempWorkPath -Exclude Logs,Backups | Remove-Item -Recurse -Force
+    Get-ChildItem -LiteralPath $tempWorkPath -Force -ErrorAction Continue |
+        Where-Object { $_.Name -notin 'Logs', 'Backups' } |
+        Remove-Item -Recurse -Force -ErrorAction Continue
 }
 
 Write-Output ""

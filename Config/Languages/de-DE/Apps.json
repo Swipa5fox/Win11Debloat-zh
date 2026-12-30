@@ -97,7 +97,7 @@
   },
   "Microsoft.Office.OneNote": {
     "FriendlyName": "OneNote for Windows 10",
-    "Description": "Digitale Notiz-App (Version für die Universelle Windows-Plattform)"
+    "Description": "Digitale Notiz-App (Version für die Universelle Windows-Plattform; eingestellt)"
   },
   "Microsoft.Office.Sway": {
     "FriendlyName": "Sway",
@@ -168,12 +168,16 @@
     "Description": "Chats, Anrufe und Besprechungen für Geschäfts-, Schul- und Privatkonten"
   },
   "ACGMediaPlayer": {
-    "FriendlyName": "ACG Media Player",
+    "FriendlyName": "ACG Player",
     "Description": "Lokale Audio- und Videodateien mit Untertiteln und DLNA-Streaming wiedergeben"
   },
   "ActiproSoftwareLLC": {
     "FriendlyName": "Actipro-Apps (Code Writer)",
     "Description": "Actipro-Apps, darunter der Text- und Code-Editor Code Writer"
+  },
+  "AdobeSystemsIncorporated.AdobeCreativeCloudExpress": {
+    "FriendlyName": "Adobe Express",
+    "Description": "Design-App von Adobe zum Erstellen von Social-Media-Beiträgen, Flyern und Videos"
   },
   "AdobeSystemsIncorporated.AdobePhotoshopExpress": {
     "FriendlyName": "Adobe Express Photos",
@@ -323,6 +327,10 @@
     "FriendlyName": "TuneIn Radio",
     "Description": "Live-Radio, Sport, Nachrichten und Podcasts streamen"
   },
+  "5319275A.WhatsAppDesktop": {
+    "FriendlyName": "WhatsApp",
+    "Description": "Messaging-App von Meta mit Sprach- und Videoanrufen"
+  },
   "WinZipUniversal": {
     "FriendlyName": "WinZip Universal",
     "Description": "Hilfsprogramm zum Komprimieren und Entpacken von Dateien (Version für die Universelle Windows-Plattform)"
@@ -380,7 +388,7 @@
     "Description": "Screenshots aufnehmen, mit Anmerkungen versehen, speichern und freigeben"
   },
   "Microsoft.StartExperiencesApp": {
-    "FriendlyName": "Start Experiences-App",
+    "FriendlyName": "Start Experiences App",
     "Description": "Diese App betreibt „Mein Feed“ von Windows-Widgets"
   },
   "Microsoft.SurfaceHub": {
@@ -417,7 +425,7 @@
   },
   "Microsoft.WindowsTerminal": {
     "FriendlyName": "Terminal",
-    "Description": "Standard-Terminal-App in Windows 11 (Eingabeaufforderung, PowerShell, WSL). WARNUNG: Nicht entfernen, wenn du Win11Debloat über Windows Terminal gestartet hast, da das Skript dadurch fehlschlägt."
+    "Description": "Standard-Terminal-App in Windows 11 (Eingabeaufforderung, PowerShell, WSL). WARNUNG: Nicht entfernen, wenn Sie Win11Debloat über Windows Terminal gestartet haben, da das Skript dadurch fehlschlägt."
   },
   "Microsoft.Xbox.TCUI": {
     "FriendlyName": "Xbox Live (TCUI)",

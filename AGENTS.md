@@ -10,11 +10,11 @@
 上游 [`Raphire/Win11Debloat`](https://github.com/Raphire/Win11Debloat) 的中文增强分支。在上游基础上只做两件事：
 
 1. **彻底移除 Microsoft Defender** —— 上游从不做的功能，不可逆
-2. **全链路中文** —— 界面之外，控制台与日志也有中文（`Config/Languages/*/Console.json`，351 条）
+2. **全链路中文** —— 界面之外，控制台与日志也有中文（`Config/Languages/*/Console.json`，391 条）
 
 定位是「中文增强版」不是「汉化版」：README、仓库简介、topics 都按上面两件事讲，界面校订只占一小段。启动性能（4.7s → 3.7s）是附带结果，不作卖点，数据见 §9。
 
-本地汉化规模：Chrome 386 / Features 105 / Apps 162 / Categories 12 / Console 351 = 1016 条。
+本地汉化规模：Chrome 389 / Features 116 / Apps 164 / Categories 15 / Console 391 = 1075 条。
 
 **仓库里有两份文件是外部贡献者加的，不要删**：`.github/SECURITY.md`、`.github/dependabot.yml`（2026-11-04 由贡献者提交）。
 
@@ -26,14 +26,14 @@ README 顶部用**三行对比表**（界面语言 / 控制台与日志 / 移除
 
 | 项 | 值 |
 |---|---|
-| 发布版本 | `$script:ReleaseVersion = "v0.1.5.6"` |
-| 上游日期版本 | `$script:Version = "2026.10.31"` |
-| 上游基线 commit | `ba69448`（2026.12.09 Release） |
-| 测试基线 | **1052 passed / 0 failed**，约 90–120 秒 |
-| 相对上游差异 | 75 文件 / +5646 / −1520 |
+| 发布版本 | `$script:ReleaseVersion = "v0.1.5.7"` |
+| 上游日期版本 | `$script:Version = "2026.12.28-r2"` |
+| 上游基线 commit | `53f6256`（2026.12.28-r2 Release） |
+| 测试基线 | **2014 passed / 0 failed / 12 skipped**，约 145 秒 |
+| 相对上游差异 | 81 文件 / +5440 / −1009 |
 | 历史 | 与上游**有共同祖先**（2026-11-21 重建），可直接 merge / rebase |
 
-数字会变。**以实跑为准**：`.\Tools\Run-Tests.ps1`、`git diff --stat ba69448 HEAD`；表格记录的是上一次提交时的值，本文件自身改动不会计入。
+数字会变。**以实跑为准**：`.\Tools\Run-Tests.ps1`、`git diff --stat 53f6256 HEAD`；表格记录的是上一次提交时的值，本文件自身改动不会计入。
 
 ---
 
@@ -52,12 +52,12 @@ Scripts/
   Helpers/                注册表路径、用户目录、构建判定等
   Threading/              Invoke-NonBlocking、Invoke-DoEvents
 Config/
-  Features.json           12 分类 + 106 个功能项
-  Apps.json               162 个预装应用
-  Languages/<locale>/     Chrome / Apps / Categories / Features / Console（仓库保留上游 14 个语种；打包只带 en-US + zh-CN，见 §10）
-Regfiles/                 246 个 .reg（含 Undo/ 64 个、Sysprep/ 92 个）
+  Features.json           15 分类 + 116 个功能项
+  Apps.json               164 个预装应用
+  Languages/<locale>/     Chrome / Apps / Categories / Features / Console（仓库保留上游 16 个语种；打包只带 en-US + zh-CN，见 §10）
+Regfiles/                 271 个 .reg（含 Undo/ 与 Sysprep/ 子目录）
 Schemas/                  11 个 XAML
-Tests/                    57 个测试文件
+Tests/                    72 个测试文件
 Docs/                     设计参考文档
   Defender-Removal.md           面向用户的 Defender 移除详解（README 该节的外延）
   Defender-Removal-Reference.md 外部项目对照与「能抄什么」判决书
@@ -188,7 +188,7 @@ git merge upstream/master      # 或 rebase
 ```
 
 - `Build-Release.ps1` / `Set-ReleaseVersion.ps1` 的 `-SourcePath` 可省略（默认取脚本上级目录）。**默认值必须写在脚本体里，不能写进 `param()` 块**，原因见 §6
-- `-Version` 只接受 `yyyy.MM.dd`（填上游日期）；我们的 `v0.1.x` 只体现在 tag / Release 标题
+- `-Version` 接受 `yyyy.MM.dd` 或带 `-rN` 的上游修订号（如 `2026.12.28-r2`）；我们的 `v0.1.x` 只体现在 tag / Release 标题
 - 资产名必须是 `Win11Debloat.zip` + `SHA256SUMS`，否则一键脚本走「无校验」分支
 - **发行包只含 `en-US` + `zh-CN` 两个语种目录**：`Build-Release.ps1` 扫描 `Config/Languages` 并把其余语种加进排除列表（动态扫描，上游新增语种自动排除）。仓库源码保留全部语种是为了同步上游时无冲突——**不要为了"精简"删源码里的语言目录**，那会让每次 merge 都要重新 `git rm` 几十个文件。控制台中文化本来也只有中英两套，其他语种只能得到「当地界面 + 英文控制台」
 - **Release 标题就是 Feed 条目标题**（`releases.atom` 的 `<title>`），格式固定 `v0.1.x — <一句人话>`

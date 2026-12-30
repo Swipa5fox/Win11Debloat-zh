@@ -7,11 +7,16 @@ function Show-CliAppRemoval {
     $result = Show-AppSelectionWindow
 
     if ($result -eq $true) {
-        Write-Output (Get-ConsoleText "You have selected {0} apps for removal" -FormatArgs @($($script:SelectedApps.Count)))
+        $appCount = @(Get-UniqueAppIds $script:SelectedApps).Count
+        $targetUserName = Get-FriendlyTargetUserName
+        if ($appCount -eq 1) {
+            Write-Output (Get-ConsoleText "You have selected 1 app for removal for {0}" -FormatArgs @($targetUserName))
+        }
+        else {
+            Write-Output (Get-ConsoleText "You have selected {0} apps for removal for {1}" -FormatArgs @($appCount, $targetUserName))
+        }
         Add-Parameter 'RemoveApps'
         Add-Parameter 'Apps' ($script:SelectedApps -join ',')
-
-        Save-Settings
 
         # Suppress prompt if Silent parameter was passed
         if (-not $Silent) {
@@ -21,9 +26,12 @@ function Show-CliAppRemoval {
             Read-Host | Out-Null
             Write-CliHeader (Get-ConsoleText "App Removal")
         }
+
+        # Save after the confirmation, so that cancelling keeps the previous settings
+        Save-Settings
     }
     else {
         Write-Host (Get-ConsoleText "Selection was cancelled, no apps have been removed") -ForegroundColor Red
-        Write-Output ""
+        Wait-ForKeyPress -ExitCode 3
     }
 }

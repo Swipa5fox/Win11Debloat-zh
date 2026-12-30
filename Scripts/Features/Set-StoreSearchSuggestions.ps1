@@ -12,11 +12,10 @@
     DisableStoreSearchSuggestionsForAllUsers
 
     .OUTPUTS
-    System.Boolean. $true when a profile is processed and all ACL changes succeed; otherwise $false.
+    System.Boolean. $true when all ACL changes succeed; otherwise $false. Throws when the Default profile cannot be found.
 #>
 function Set-StoreSearchSuggestionsDisabledForAllUsers {
     $success = $true
-    $processedProfiles = 0
 
     # Get path to Store app database for all users
     $userPathString = Get-UserDirectory -userName "*" -fileName "AppData\Local\Packages"
@@ -24,24 +23,14 @@ function Set-StoreSearchSuggestionsDisabledForAllUsers {
 
     # Go through all users and disable start search suggestions
     foreach ($storeDbPath in $usersStoreDbPaths) {
-        $processedProfiles++
         if (-not (Set-StoreSearchSuggestionsDisabled -StoreAppsDatabase ($storeDbPath.FullName + "\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db"))) {
             $success = $false
         }
     }
 
     # Also disable start search suggestions for the default user profile
-    $defaultStoreDbPath = Get-StoreAppsDatabasePathForUser -UserName "Default"
-    if ($defaultStoreDbPath) {
-        $processedProfiles++
-        if (-not (Set-StoreSearchSuggestionsDisabled -StoreAppsDatabase $defaultStoreDbPath)) {
-            $success = $false
-        }
-    }
-
-    if ($processedProfiles -eq 0) {
-        Write-Warning 'Unable to disable Microsoft Store search suggestions because no target user profiles could be resolved.'
-        return $false
+    if (-not (Set-StoreSearchSuggestionsDisabled -StoreAppsDatabase (Get-StoreAppsDatabasePathForUser -UserName "Default"))) {
+        $success = $false
     }
 
     return $success
@@ -81,24 +70,32 @@ function Set-StoreSearchSuggestionsDisabled {
         return $true
     }
 
+    if (Test-ProfilePathRedirected -Path $StoreAppsDatabase) {
+        Write-Warning "Skipped disabling Microsoft Store search suggestions for user ${userName}: its Store folder is redirected by a junction or symbolic link"
+        return $false
+    }
+
     try {
         # This file doesn't exist in EEA (No Store app suggestions).
-        if (-not (Test-Path -Path $StoreAppsDatabase)) {
+        if (-not (Test-Path -LiteralPath $StoreAppsDatabase)) {
             Write-Host "Unable to find Store app database for user $userName, creating it now to prevent Windows from creating it later..." -ForegroundColor Yellow
 
             $storeDbDir = Split-Path -Path $StoreAppsDatabase -Parent
-            if (-not (Test-Path -Path $storeDbDir)) {
+            if (-not (Test-Path -LiteralPath $storeDbDir)) {
+                Assert-ProfilePathNotRedirected -Path $storeDbDir
                 New-Item -Path $storeDbDir -ItemType Directory -Force -ErrorAction Stop | Out-Null
             }
 
+            Assert-ProfilePathNotRedirected -Path $StoreAppsDatabase
             New-Item -Path $StoreAppsDatabase -ItemType File -Force -ErrorAction Stop | Out-Null
         }
 
         $AccountSid = [System.Security.Principal.SecurityIdentifier]::new('S-1-1-0') # 'EVERYONE' group
-        $Acl = Get-Acl -Path $StoreAppsDatabase -ErrorAction Stop
+        $Acl = Get-Acl -LiteralPath $StoreAppsDatabase -ErrorAction Stop
         $Ace = [System.Security.AccessControl.FileSystemAccessRule]::new($AccountSid, 'FullControl', 'Deny')
         $Acl.SetAccessRule($Ace) | Out-Null
-        Set-Acl -Path $StoreAppsDatabase -AclObject $Acl -ErrorAction Stop | Out-Null
+        Assert-ProfilePathNotRedirected -Path $StoreAppsDatabase
+        Set-Acl -LiteralPath $StoreAppsDatabase -AclObject $Acl -ErrorAction Stop | Out-Null
     }
     catch {
         Write-Warning "Failed to restrict ACL for store database '$StoreAppsDatabase': $($_.Exception.Message)"
@@ -115,19 +112,18 @@ function Set-StoreSearchSuggestionsDisabled {
 
     .DESCRIPTION
     Iterates over every existing user profile and the Default user profile,
-    removing the deny ACL from each user's Store app database file (store.db)
-    and then deleting the file. This restores the default Windows behavior
+    deleting each user's Store app database file (store.db) together with the
+    deny ACL on it. This restores the default Windows behavior
     where Store search suggestions appear in the start menu.
 
     .EXAMPLE
     EnableStoreSearchSuggestionsForAllUsers
 
     .OUTPUTS
-    System.Boolean. $true when a profile is processed and all ACL changes succeed; otherwise $false.
+    System.Boolean. $true when every database is deleted or absent, or the change is previewed; otherwise $false. Throws when the Default profile cannot be found.
 #>
 function Set-StoreSearchSuggestionsEnabledForAllUsers {
     $success = $true
-    $processedProfiles = 0
 
     # Get path to Store app database for all users
     $userPathString = Get-UserDirectory -userName "*" -fileName "AppData\Local\Packages"
@@ -135,24 +131,14 @@ function Set-StoreSearchSuggestionsEnabledForAllUsers {
 
     # Go through all users and re-enable start search suggestions
     foreach ($storeDbPath in $usersStoreDbPaths) {
-        $processedProfiles++
         if (-not (Set-StoreSearchSuggestionsEnabled -StoreAppsDatabase ($storeDbPath.FullName + "\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db"))) {
             $success = $false
         }
     }
 
     # Also re-enable for the default user profile
-    $defaultStoreDbPath = Get-StoreAppsDatabasePathForUser -UserName "Default"
-    if ($defaultStoreDbPath) {
-        $processedProfiles++
-        if (-not (Set-StoreSearchSuggestionsEnabled -StoreAppsDatabase $defaultStoreDbPath)) {
-            $success = $false
-        }
-    }
-
-    if ($processedProfiles -eq 0) {
-        Write-Warning 'Unable to re-enable Microsoft Store search suggestions because no target user profiles could be resolved.'
-        return $false
+    if (-not (Set-StoreSearchSuggestionsEnabled -StoreAppsDatabase (Get-StoreAppsDatabasePathForUser -UserName "Default"))) {
+        $success = $false
     }
 
     return $success
@@ -163,10 +149,8 @@ function Set-StoreSearchSuggestionsEnabledForAllUsers {
     Re-enables Microsoft Store search suggestions for a single user.
 
     .DESCRIPTION
-    Takes ownership of the specified Store app database file, removes any
-    EVERYONE deny FullControl ACL entries, and deletes the file. If the file
-    does not exist, no action is taken. Callers should handle the case where
-    the file is absent gracefully.
+    Deletes the specified Store app database file, including the EVERYONE deny
+    FullControl ACL entry on it. If the file does not exist, no action is taken.
 
     .PARAMETER StoreAppsDatabase
     The full path to the user's store.db file.
@@ -175,7 +159,7 @@ function Set-StoreSearchSuggestionsEnabledForAllUsers {
     EnableStoreSearchSuggestions -StoreAppsDatabase "$env:LOCALAPPDATA\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db"
 
     .OUTPUTS
-    System.Boolean. $true when the deny ACL is removed, the database is absent, or the change is previewed; otherwise $false.
+    System.Boolean. $true when the database is deleted or absent, or the change is previewed; otherwise $false.
 #>
 function Set-StoreSearchSuggestionsEnabled {
     param (
@@ -191,53 +175,21 @@ function Set-StoreSearchSuggestionsEnabled {
         return $true
     }
 
-    if (-not (Test-Path -Path $StoreAppsDatabase)) {
+    if (Test-ProfilePathRedirected -Path $StoreAppsDatabase) {
+        Write-Warning "Skipped re-enabling Microsoft Store search suggestions for user ${userName}: its Store folder is redirected by a junction or symbolic link"
+        return $false
+    }
+
+    if (-not (Test-Path -LiteralPath $StoreAppsDatabase)) {
         Write-Host "Store app database not found for user $userName, nothing to undo"
         return $true
     }
 
-    # Ensure we can modify/delete the file even if restrictive ACLs were set.
-    $global:LASTEXITCODE = 0
-    takeown /F "$StoreAppsDatabase" /A | Out-Null
-    if ($LASTEXITCODE -ne 0) {
-        Write-Warning "Failed to take ownership of store database '$StoreAppsDatabase' while undoing Microsoft Store search suggestions. Exit code: $LASTEXITCODE"
-        return $false
-    }
-    icacls "$StoreAppsDatabase" /grant *S-1-5-32-544:F /C | Out-Null
-    if ($LASTEXITCODE -ne 0) {
-        Write-Warning "Failed to grant Administrators access to store database '$StoreAppsDatabase' while undoing Microsoft Store search suggestions. Exit code: $LASTEXITCODE"
-        return $false
-    }
-
-    $everyoneSid = [System.Security.Principal.SecurityIdentifier]::new('S-1-1-0') # 'EVERYONE' group
-
     try {
-        $acl = Get-Acl -Path $StoreAppsDatabase -ErrorAction Stop
-        $denyRules = @(
-            $acl.Access | Where-Object {
-                if ($_.AccessControlType -ne [System.Security.AccessControl.AccessControlType]::Deny) { return $false }
-                if (($_.FileSystemRights -band [System.Security.AccessControl.FileSystemRights]::FullControl) -eq 0) { return $false }
-                try {
-                    return ($_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]) -eq $everyoneSid)
-                }
-                catch {
-                    return $false
-                }
-            }
-        )
-
-        foreach ($denyRule in $denyRules) {
-            $null = $acl.RemoveAccessRuleSpecific($denyRule)
-        }
-
-        Set-Acl -Path $StoreAppsDatabase -AclObject $acl -ErrorAction Stop | Out-Null
-    }
-    catch {
-        Write-Warning "Failed to normalize ACL for store database '$StoreAppsDatabase': $($_.Exception.Message)"
-    }
-
-    try {
-        Remove-Item -Path $StoreAppsDatabase -Force -ErrorAction Stop
+        Assert-ProfilePathNotRedirected -Path $StoreAppsDatabase
+        # The rights administrators have on the folder allow this despite the deny rule on the file.
+        # Remove-Item -Force would fail, because it changes the attributes of the file first.
+        [System.IO.File]::Delete($StoreAppsDatabase)
         Write-Host "Re-enabled Microsoft Store search suggestions for user $userName"
         return $true
     }
@@ -255,6 +207,7 @@ function Set-StoreSearchSuggestionsEnabled {
     Resolves the path to the Microsoft Store app database (store.db) for the
     specified username. When no username is provided or the value is empty,
     falls back to the current user's local app data path via $env:LOCALAPPDATA.
+    Throws when the profile of the specified user cannot be found.
 
     .PARAMETER UserName
     The target username. Pass an empty string or omit to resolve for the current user.
@@ -274,7 +227,7 @@ function Get-StoreAppsDatabasePathForUser {
         return "$env:LOCALAPPDATA\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db"
     }
 
-    return (Get-UserDirectory -userName $UserName -fileName "AppData\Local\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db" -exitIfPathNotFound $false)
+    return (Get-UserDirectory -userName $UserName -fileName "AppData\Local\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db" -throwIfPathNotFound $false)
 }
 
 <#
@@ -298,12 +251,12 @@ function Test-StoreSearchSuggestionsDisabled {
         [string]$StoreAppsDatabase
     )
 
-    if (-not (Test-Path -Path $StoreAppsDatabase)) {
+    if (-not (Test-Path -LiteralPath $StoreAppsDatabase)) {
         return $false
     }
 
     try {
-        $acl = Get-Acl -Path $StoreAppsDatabase
+        $acl = Get-Acl -LiteralPath $StoreAppsDatabase
     }
     catch {
         return $false
@@ -352,14 +305,7 @@ function Test-StoreSearchSuggestionsDisabledForAllUsers {
         $paths += ($storeDbPath.FullName + "\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db")
     }
 
-    $defaultStoreDbPath = Get-StoreAppsDatabasePathForUser -UserName "Default"
-    if ($defaultStoreDbPath) {
-        $paths += $defaultStoreDbPath
-    }
-
-    if ($paths.Count -eq 0) {
-        return $false
-    }
+    $paths += Get-StoreAppsDatabasePathForUser -UserName "Default"
 
     foreach ($path in $paths) {
         if (-not (Test-StoreSearchSuggestionsDisabled -StoreAppsDatabase $path)) {

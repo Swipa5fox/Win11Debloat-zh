@@ -175,6 +175,10 @@
     "FriendlyName": "Actipro apps (Code Writer)",
     "Description": "Actipro apps, including the Code Writer text and code editor"
   },
+  "AdobeSystemsIncorporated.AdobeCreativeCloudExpress": {
+    "FriendlyName": "Adobe Express",
+    "Description": "Design app from Adobe for creating social media posts, flyers, and videos"
+  },
   "AdobeSystemsIncorporated.AdobePhotoshopExpress": {
     "FriendlyName": "Adobe Express Photos",
     "Description": "Edit photos, remove objects and backgrounds, and annotate screenshots"
@@ -323,6 +327,10 @@
     "FriendlyName": "TuneIn Radio",
     "Description": "Stream live radio, sports, news, and podcasts"
   },
+  "5319275A.WhatsAppDesktop": {
+    "FriendlyName": "WhatsApp",
+    "Description": "Messaging app from Meta with voice and video calling"
+  },
   "WinZipUniversal": {
     "FriendlyName": "WinZip Universal",
     "Description": "File compression and extraction utility (Universal Windows Platform version)"
@@ -417,7 +425,7 @@
   },
   "Microsoft.WindowsTerminal": {
     "FriendlyName": "Terminal",
-    "Description": "Default terminal app in windows 11 (Command Prompt, PowerShell, WSL), WARNING: Do not remove if you launched Win11Debloat from Windows Terminal, as this will cause the script to fail."
+    "Description": "Default terminal app in Windows 11 (Command Prompt, PowerShell, WSL), WARNING: Do not remove if you launched Win11Debloat from Windows Terminal, as this will cause the script to fail."
   },
   "Microsoft.Xbox.TCUI": {
     "FriendlyName": "Xbox Live (TCUI)",

@@ -3,15 +3,16 @@
         Creates a timestamped JSON backup of registry state for selected features.
 
     .DESCRIPTION
-        Resolves selected and undo features from the provided keys, captures their
-        registry state, and saves the result under %LOCALAPPDATA%\Win11Debloat\Backups.
+        Resolves features to apply from ActionableKeys and takes the catalog
+        objects for undo directly from ExtraFeatures. Saves their registry
+        state under %LOCALAPPDATA%\Win11Debloat\Backups.
         Returns the file path on success, $null if no registry-backed features exist.
 
     .PARAMETER ActionableKeys
         Param keys from $script:Params to resolve into apply features.
 
     .PARAMETER ExtraFeatures
-        Additional synthetic feature objects (e.g. undo features) to include.
+        Catalog features selected for undo.
 #>
 function New-RegistrySettingsBackup {
     param(
@@ -22,8 +23,8 @@ function New-RegistrySettingsBackup {
     $ActionableKeys = @($ActionableKeys)
     $selectedFeatures = @(Get-SelectedFeatures -ActionableKeys $ActionableKeys)
     $undoFeatures = @($ExtraFeatures | Where-Object { $_ -ne $null })
-    $allFeatures = @($selectedFeatures) + @($undoFeatures)
-    if (@($allFeatures | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_.RegistryKey) }).Count -eq 0) {
+    if (@(Get-RegistryBackedFeatures -Features $selectedFeatures).Count -eq 0 -and
+        @(Get-RegistryBackedFeatures -Features $undoFeatures -Undo).Count -eq 0) {
         return $null
     }
 
@@ -74,17 +75,17 @@ function Get-SelectedFeatures {
 
 <#
     .SYNOPSIS
-        Builds the full backup payload object from selected and undo features.
+        Builds a registry backup for selected apply and undo actions.
 
     .DESCRIPTION
-        Deduplicates feature IDs, resolves registry capture plans, snapshots all
-        registry keys, and assembles the final backup hashtable with metadata.
+        For DefaultUserProfile and User:* targets, uses Sysprep apply files and
+        remaps declared HKEY_CURRENT_USER paths to the target profile.
 
     .PARAMETER SelectedFeatures
         Feature objects from the apply side.
 
     .PARAMETER UndoFeatures
-        Synthetic feature objects from the undo side.
+        Feature objects from the undo side.
 
     .PARAMETER CreatedAt
         Timestamp recorded in the backup metadata.
@@ -116,10 +117,10 @@ function Get-RegistryBackupPayload {
     }
 
     $selectedRegistryFeatures = @(Get-RegistryBackedFeatures -Features $SelectedFeatures)
-    $undoRegistryFeatures = @($UndoFeatures | Where-Object { 
-        -not [string]::IsNullOrWhiteSpace([string]$_.RegistryUndoKey) -or -not [string]::IsNullOrWhiteSpace([string]$_.RegistryKey)
-    })
-    $capturePlans = @(Get-RegistryBackupCapturePlans -SelectedRegistryFeatures $selectedRegistryFeatures -UndoRegistryFeatures $undoRegistryFeatures)
+    $undoRegistryFeatures = @(Get-RegistryBackedFeatures -Features $UndoFeatures -Undo)
+    $target = Get-RegistryBackupTargetDescription
+    $useUserHive = $target -eq 'DefaultUserProfile' -or $target -like 'User:*'
+    $capturePlans = @(Get-RegistryBackupCapturePlans -SelectedRegistryFeatures $selectedRegistryFeatures -UndoRegistryFeatures $undoRegistryFeatures -UseSysprepRegFiles:$useUserHive)
     $registryKeys = @(Get-RegistrySnapshotsForBackup -CapturePlans $capturePlans)
 
     $backupPayload = @{
@@ -127,7 +128,7 @@ function Get-RegistryBackupPayload {
         BackupType = 'RegistryState'
         CreatedAt = $CreatedAt.ToString('o')
         CreatedBy = 'Win11Debloat'
-        Target = (Get-RegistryBackupTargetDescription)
+        Target = $target
         ComputerName = $env:COMPUTERNAME
         SelectedFeatures = @($selectedFeatureIds)
         RegistryKeys = @($registryKeys)

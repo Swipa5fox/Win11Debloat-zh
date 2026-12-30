@@ -1,12 +1,15 @@
 ﻿{
-  "PrivacySuggestedContent": {
-    "Label": "Конфиденциальность и рекомендуемое содержимое"
+  "PrivacyAds": {
+    "Label": "Конфиденциальность и реклама"
   },
   "System": {
     "Label": "Система"
   },
-  "StartMenuSearch": {
-    "Label": "Меню «Пуск» и поиск"
+  "StartMenu": {
+    "Label": "Меню «Пуск»"
+  },
+  "Search": {
+    "Label": "Поиск"
   },
   "AI": {
     "Label": "ИИ"
@@ -17,20 +20,26 @@
   "Taskbar": {
     "Label": "Панель задач"
   },
-  "Appearance": {
-    "Label": "Внешний вид"
+  "Browsers": {
+    "Label": "Браузеры"
   },
   "FileExplorer": {
     "Label": "Проводник"
   },
+  "KeyboardMouse": {
+    "Label": "Клавиатура и мышь"
+  },
+  "Appearance": {
+    "Label": "Внешний вид"
+  },
   "Gaming": {
     "Label": "Игры"
   },
-  "MultiTasking": {
-    "Label": "Многозадачность"
+  "WindowsFeatures": {
+    "Label": "Компоненты Windows"
   },
-  "OptionalWindowsFeatures": {
-    "Label": "Дополнительные компоненты Windows"
+  "Multitasking": {
+    "Label": "Многозадачность"
   },
   "Other": {
     "Label": "Другое"

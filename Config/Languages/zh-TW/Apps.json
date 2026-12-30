@@ -97,7 +97,7 @@
   },
   "Microsoft.Office.OneNote": {
     "FriendlyName": "OneNote for Windows 10",
-    "Description": "數位筆記應用程式 (通用 Windows 平台版本)"
+    "Description": "數位筆記應用程式 (通用 Windows 平台版本，已停止支援)"
   },
   "Microsoft.Office.Sway": {
     "FriendlyName": "Sway",
@@ -174,6 +174,10 @@
   "ActiproSoftwareLLC": {
     "FriendlyName": "Actipro 應用程式 (Code Writer)",
     "Description": "Actipro 應用程式，包括文字與程式碼編輯器 Code Writer"
+  },
+  "AdobeSystemsIncorporated.AdobeCreativeCloudExpress": {
+    "FriendlyName": "Adobe Express",
+    "Description": "Adobe 推出的設計應用程式，可製作社群媒體貼文、傳單和影片"
   },
   "AdobeSystemsIncorporated.AdobePhotoshopExpress": {
     "FriendlyName": "Adobe Express Photos",
@@ -323,6 +327,10 @@
     "FriendlyName": "TuneIn Radio",
     "Description": "收聽直播電台、體育、新聞及 Podcast"
   },
+  "5319275A.WhatsAppDesktop": {
+    "FriendlyName": "WhatsApp",
+    "Description": "Meta 推出的即時通訊應用程式，支援語音和視訊通話"
+  },
   "WinZipUniversal": {
     "FriendlyName": "WinZip Universal",
     "Description": "檔案壓縮與解壓縮公用程式 (通用 Windows 平台版本)"
@@ -380,7 +388,7 @@
     "Description": "擷取、註釋、儲存及分享螢幕擷取畫面"
   },
   "Microsoft.StartExperiencesApp": {
-    "FriendlyName": "開始體驗應用程式",
+    "FriendlyName": "Start Experiences App",
     "Description": "此應用程式提供 Windows 小工具的「我的摘要」功能"
   },
   "Microsoft.SurfaceHub": {

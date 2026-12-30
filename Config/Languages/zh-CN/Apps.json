@@ -175,6 +175,10 @@
     "FriendlyName": "Actipro 应用 (Code Writer)",
     "Description": "Actipro 应用，包括文本和代码编辑器 Code Writer"
   },
+  "AdobeSystemsIncorporated.AdobeCreativeCloudExpress": {
+    "FriendlyName": "Adobe Express",
+    "Description": "Adobe 推出的设计应用，可制作社交媒体帖子、传单和视频"
+  },
   "AdobeSystemsIncorporated.AdobePhotoshopExpress": {
     "FriendlyName": "Adobe Express Photos",
     "Description": "编辑照片、移除对象和背景，并批注屏幕截图"
@@ -323,6 +327,10 @@
     "FriendlyName": "TuneIn Radio",
     "Description": "收听直播电台、体育、新闻和播客"
   },
+  "5319275A.WhatsAppDesktop": {
+    "FriendlyName": "WhatsApp",
+    "Description": "Meta 推出的支持语音和视频通话的即时通讯应用"
+  },
   "WinZipUniversal": {
     "FriendlyName": "WinZip Universal",
     "Description": "文件压缩和解压工具（通用 Windows 平台版本）"
@@ -380,7 +388,7 @@
     "Description": "用于截取、批注、保存和分享屏幕截图"
   },
   "Microsoft.StartExperiencesApp": {
-    "FriendlyName": "“开始体验”应用",
+    "FriendlyName": "Start Experiences App",
     "Description": "为 Windows 小组件的“我的资讯”提供支持"
   },
   "Microsoft.SurfaceHub": {

@@ -22,14 +22,21 @@
     },
     "DisableTelemetry": {
       "Label": "Desabilitar telemetria, rastreamento e anúncios direcionados",
-      "ToolTip": "Esta configuração desabilita telemetria, coleta de dados de diagnóstico, histórico de atividades, rastreamento de inicialização de apps, anúncios direcionados e mais. Limita os dados enviados à Microsoft sobre seu dispositivo e uso. Se você for um Windows Insider, as atualizações podem ser bloqueadas até que a coleta opcional de dados de diagnóstico seja reativada.",
+      "ToolTip": "Esta configuração desabilita telemetria, coleta de dados de diagnóstico, Relatório de Erros do Windows, histórico de atividades, rastreamento de inicialização de apps, anúncios direcionados e mais. Limita os dados enviados à Microsoft sobre seu dispositivo e uso. Se você for um Windows Insider, as atualizações podem ser bloqueadas até que a coleta opcional de dados de diagnóstico seja reativada. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando telemetria e coleta de dados de diagnóstico",
       "UndoLabel": "Habilitar telemetria, rastreamento e anúncios direcionados",
       "ApplyUndoText": "Habilitando telemetria e coleta de dados de diagnóstico"
     },
+    "DisableDefenderSampleSubmission": {
+      "Label": "Desabilitar o envio automático de arquivos suspeitos pelo Defender",
+      "ToolTip": "Desabilita a opção 'Envio automático de amostra' na Segurança do Windows e impede que o Microsoft Defender envie automaticamente arquivos suspeitos à Microsoft para análise. Aviso: isso reduz a proteção do Defender, pois também desabilita o 'Bloqueio à primeira vista' (Block at First Sight), que bloqueia novos malwares em segundos. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
+      "ApplyText": "Desabilitando o envio automático de arquivos suspeitos pelo Defender (isso também desabilita o 'Bloqueio à primeira vista')",
+      "UndoLabel": "Habilitar o envio automático de arquivos suspeitos pelo Defender",
+      "ApplyUndoText": "Restaurando o envio automático de arquivos suspeitos pelo Defender"
+    },
     "DisableSuggestions": {
       "Label": "Desabilitar dicas, truques e conteúdo sugerido em todo o Windows",
-      "ToolTip": "Esta configuração remove muitas distrações irritantes do Windows, como notificações, lembretes, anúncios e outras interrupções. Também impede a instalação automática de apps sugeridos.",
+      "ToolTip": "Esta configuração remove muitas distrações irritantes do Windows, como notificações, lembretes, anúncios e outras interrupções. Também impede a instalação automática de apps sugeridos. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando dicas, truques, sugestões e anúncios em todo o Windows",
       "UndoLabel": "Habilitar dicas, truques e conteúdo sugerido em todo o Windows",
       "ApplyUndoText": "Habilitando dicas, truques, sugestões e anúncios em todo o Windows"
@@ -42,18 +49,18 @@
       "ApplyUndoText": "Habilitando notificações e lembretes do Windows"
     },
     "DisableLocationServices": {
-      "Label": "Desabilitar serviços de localização do Windows e acesso à localização de apps",
-      "ToolTip": "Isto desabilitará os serviços de localização do Windows e negará o acesso dos apps à sua localização. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
-      "ApplyText": "Desabilitando serviços de localização do Windows e acesso à localização de apps",
-      "UndoLabel": "Habilitar serviços de localização do Windows e acesso à localização de apps",
-      "ApplyUndoText": "Habilitando serviços de localização do Windows e acesso à localização de apps"
+      "Label": "Desabilitar serviços de localização do Windows e acesso dos apps à localização",
+      "ToolTip": "Isto desabilitará os serviços de localização do Windows e negará o acesso dos apps à sua localização. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
+      "ApplyText": "Desabilitando serviços de localização do Windows e acesso dos apps à localização",
+      "UndoLabel": "Habilitar serviços de localização do Windows e acesso dos apps à localização",
+      "ApplyUndoText": "Habilitando serviços de localização do Windows e acesso dos apps à localização"
     },
     "DisableFindMyDevice": {
-      "Label": "Desabilitar rastreamento de localização do Encontrar Meu Dispositivo",
-      "ToolTip": "Isto desabilitará a funcionalidade 'Encontrar Meu Dispositivo', que periodicamente envia a localização do seu dispositivo para a Microsoft. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
-      "ApplyText": "Desabilitando rastreamento de localização do Encontrar Meu Dispositivo",
-      "UndoLabel": "Habilitar rastreamento de localização do Encontrar Meu Dispositivo",
-      "ApplyUndoText": "Habilitando rastreamento de localização do Encontrar Meu Dispositivo"
+      "Label": "Desabilitar rastreamento de localização do Localizar Meu Dispositivo",
+      "ToolTip": "Isto desabilitará a funcionalidade 'Localizar Meu Dispositivo', que periodicamente envia a localização do seu dispositivo para a Microsoft. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
+      "ApplyText": "Desabilitando rastreamento de localização do Localizar Meu Dispositivo",
+      "UndoLabel": "Habilitar rastreamento de localização do Localizar Meu Dispositivo",
+      "ApplyUndoText": "Habilitando rastreamento de localização do Localizar Meu Dispositivo"
     },
     "DisableLockscreenTips": {
       "Label": "Desabilitar dicas e truques na tela de bloqueio",
@@ -69,7 +76,7 @@
     },
     "DisableDesktopSpotlight": {
       "Label": "Desabilitar papel de parede do destaque do Windows na área de trabalho",
-      "ToolTip": "Desabilita o destaque do Windows para o papel de parede da área de trabalho, que exibe imagens rotativas e pode mostrar dicas e fatos divertidos. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Desabilita o destaque do Windows para o papel de parede da área de trabalho, que exibe imagens rotativas e pode mostrar dicas e fatos divertidos. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando o papel de parede do destaque do Windows na área de trabalho",
       "UndoLabel": "Habilitar papel de parede do destaque do Windows na área de trabalho",
       "ApplyUndoText": "Restaurando o papel de parede e atalho do destaque do Windows na área de trabalho"
@@ -82,22 +89,36 @@
       "ApplyUndoText": "Mostrando o atalho de área de trabalho 'Saiba mais sobre esta imagem' do destaque do Windows"
     },
     "DisableEdgeAds": {
-      "Label": "Desabilitar anúncios, sugestões e feed de notícias no Edge",
-      "ToolTip": "Isto desabilitará várias distrações do Microsoft Edge, como anúncios, sugestões e o feed de notícias MSN. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "Label": "Desabilitar anúncios, sugestões e feed de notícias no Microsoft Edge",
+      "ToolTip": "Isto desabilitará várias distrações do Microsoft Edge, como anúncios, sugestões e o feed de notícias MSN. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando anúncios, sugestões e o feed de notícias MSN no Microsoft Edge",
-      "UndoLabel": "Habilitar anúncios, sugestões e feed de notícias no Edge",
+      "UndoLabel": "Habilitar anúncios, sugestões e feed de notícias no Microsoft Edge",
       "ApplyUndoText": "Habilitando anúncios, sugestões e o feed de notícias MSN no Microsoft Edge"
+    },
+    "DisableBackgroundApps": {
+      "Label": "Desabilitar a atividade em segundo plano de apps da Microsoft Store",
+      "ToolTip": "Impede que apps da Microsoft Store sejam executados em segundo plano. Programas de área de trabalho tradicionais não são afetados. Apps como Vincular ao Celular e apps de mensagens podem parar de sincronizar ou de mostrar notificações. As configurações de segundo plano de cada app podem ficar indisponíveis enquanto esta opção estiver habilitada.",
+      "ApplyText": "Desabilitando a atividade em segundo plano de apps da Microsoft Store",
+      "UndoLabel": "Habilitar a atividade em segundo plano de apps da Microsoft Store",
+      "ApplyUndoText": "Habilitando a atividade em segundo plano de apps da Microsoft Store"
     },
     "DisableCopilot": {
       "Label": "Desabilitar Microsoft Copilot",
-      "ToolTip": "Isto desabilitará e desinstalará o Microsoft Copilot, o assistente de IA integrado do Windows.",
+      "ToolTip": "Isto desabilitará o Microsoft Copilot, o assistente de IA integrado do Windows, e o desinstalará para todos os usuários. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando Microsoft Copilot",
       "UndoLabel": "Habilitar Microsoft Copilot",
       "ApplyUndoText": "Habilitando Microsoft Copilot"
     },
+    "DisableOfficeCopilot": {
+      "Label": "Desabilitar Copilot no Word, Excel, PowerPoint e OneNote",
+      "ToolTip": "Isto desabilitará o Copilot, o assistente de IA integrado ao Word, ao Excel, ao PowerPoint e ao OneNote. Você pode reativar o Copilot nas opções de cada aplicativo. Essa configuração não afeta o Outlook.",
+      "ApplyText": "Desabilitando Copilot no Word, Excel, PowerPoint e OneNote",
+      "UndoLabel": "Habilitar Copilot no Word, Excel, PowerPoint e OneNote",
+      "ApplyUndoText": "Habilitando Copilot no Word, Excel, PowerPoint e OneNote"
+    },
     "DisableRecall": {
       "Label": "Desabilitar Windows Recall",
-      "ToolTip": "Isto desabilitará o Windows Recall, uma funcionalidade de IA que fornece acesso rápido a arquivos, apps e atividades recentemente usados. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Isto desabilitará o Windows Recall, uma funcionalidade de IA que salva instantâneos da sua tela para que você possa pesquisar suas atividades anteriores. Os instantâneos salvos são excluídos. Isto também desativa o Click to Do, que sugere ações para textos e imagens na tela. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando Windows Recall",
       "UndoLabel": "Habilitar Windows Recall",
       "ApplyUndoText": "Habilitando Windows Recall"
@@ -111,7 +132,7 @@
     },
     "DisableDVR": {
       "Label": "Desabilitar gravação de tela/jogos do Xbox",
-      "ToolTip": "Isto desabilitará as funcionalidades de gravação de tela/jogos do Xbox incluídas com o app Game Bar. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Isto desabilitará as funcionalidades de gravação de tela/jogos do Xbox incluídas com o app Game Bar. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando gravação de tela/jogos do Xbox",
       "UndoLabel": "Habilitar gravação de tela/jogos do Xbox",
       "ApplyUndoText": "Habilitando gravação de tela/jogos do Xbox"
@@ -141,14 +162,14 @@
     },
     "DisableStartRecommended": {
       "Label": "Ocultar seção de recomendações no Menu Iniciar",
-      "ToolTip": "Isto ocultará a seção de recomendações no Menu Iniciar, que mostra apps adicionados recentemente, arquivos abertos recentemente e recomendações de apps. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Isto ocultará a seção de recomendações no Menu Iniciar, que mostra apps adicionados recentemente, arquivos abertos recentemente e recomendações de apps. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando a seção de recomendações do Menu Iniciar",
       "UndoLabel": "Mostrar seção de recomendações no Menu Iniciar",
       "ApplyUndoText": "Habilitando a seção de recomendações do Menu Iniciar"
     },
     "DisableStartAllApps": {
       "Label": "Ocultar seção 'Todos os Apps' no Menu Iniciar",
-      "ToolTip": "Isto ocultará a seção 'Todos os Apps' no Menu Iniciar, que mostra todos os apps instalados. ATENÇÃO: Ocultar esta seção pode dificultar a localização de apps instalados no seu sistema. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Isto ocultará a seção 'Todos os Apps' no Menu Iniciar, que mostra todos os apps instalados. ATENÇÃO: Ocultar esta seção pode dificultar a localização de apps instalados no seu sistema. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando a seção 'Todos os Apps' no Menu Iniciar",
       "UndoLabel": "Mostrar seção 'Todos os Apps' no Menu Iniciar",
       "ApplyUndoText": "Habilitando a seção 'Todos os Apps' no Menu Iniciar"
@@ -167,12 +188,26 @@
       "UndoLabel": "Habilitar integração do Vincular ao Celular no Menu Iniciar",
       "ApplyUndoText": "Habilitando a integração de dispositivos móveis do Vincular ao Celular no Menu Iniciar"
     },
+    "HideStartUserInformation": {
+      "Label": "Ocultar seu nome e foto de perfil no Menu Iniciar",
+      "ToolTip": "Isto substituirá seu nome e foto de perfil no Menu Iniciar por um ícone genérico. Os detalhes da sua conta continuam sendo exibidos ao clicar nele.",
+      "ApplyText": "Ocultando seu nome e foto de perfil no Menu Iniciar",
+      "UndoLabel": "Mostrar seu nome e foto de perfil no Menu Iniciar",
+      "ApplyUndoText": "Mostrando seu nome e foto de perfil no Menu Iniciar"
+    },
     "DisableBing": {
       "Label": "Desabilitar pesquisa web do Bing e integração do Copilot na pesquisa",
-      "ToolTip": "Isto desabilitará os resultados da pesquisa web do Bing e a integração do Copilot na experiência de pesquisa do Windows. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Isto desabilitará os resultados da pesquisa web do Bing e a integração do Copilot na pesquisa do Windows. Também removerá o app Bing Search para todos os usuários. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando pesquisa web do Bing e integração do Copilot na pesquisa do Windows",
       "UndoLabel": "Habilitar pesquisa web do Bing e integração do Copilot na pesquisa",
       "ApplyUndoText": "Habilitando pesquisa web do Bing e integração do Copilot na pesquisa do Windows"
+    },
+    "DisableCloudSearch": {
+      "Label": "Desabilitar conteúdo da nuvem na pesquisa do Windows",
+      "ToolTip": "Isto impedirá que a pesquisa do Windows pesquise em fontes na nuvem vinculadas à sua conta da Microsoft ou à sua conta corporativa ou de estudante, como OneDrive e SharePoint. A sincronização do OneDrive não é alterada. Esta configuração se aplica a todos os usuários. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
+      "ApplyText": "Desabilitando conteúdo da nuvem na pesquisa do Windows",
+      "UndoLabel": "Permitir conteúdo da nuvem na pesquisa do Windows",
+      "ApplyUndoText": "Permitindo conteúdo da nuvem na pesquisa do Windows"
     },
     "DisableStoreSearchSuggestions": {
       "Label": "Desabilitar sugestões de apps da Microsoft Store na pesquisa",
@@ -183,42 +218,42 @@
     },
     "DisableSettings365Ads": {
       "Label": "Ocultar anúncios do Microsoft 365 Copilot na Página Inicial de Configurações",
-      "ToolTip": "Isto desabilitará os anúncios do Microsoft 365 Copilot que aparecem na página inicial de Configurações.",
+      "ToolTip": "Isto desabilitará os anúncios do Microsoft 365 Copilot que aparecem na página inicial de Configurações. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando anúncios do Microsoft 365 Copilot na Página Inicial de Configurações",
       "UndoLabel": "Mostrar anúncios do Microsoft 365 Copilot na Página Inicial de Configurações",
       "ApplyUndoText": "Habilitando anúncios do Microsoft 365 Copilot na Página Inicial de Configurações"
     },
     "DisableSettingsHome": {
       "Label": "Ocultar página 'Inicial' de Configurações",
-      "ToolTip": "Remove a página 'Inicial' do app Configurações.",
+      "ToolTip": "Remove a página 'Inicial' do app Configurações. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando a Página Inicial de Configurações",
       "UndoLabel": "Mostrar página 'Inicial' de Configurações",
       "ApplyUndoText": "Habilitando a Página Inicial de Configurações"
     },
     "DisableEdgeAI": {
       "Label": "Desabilitar funcionalidades de IA no Microsoft Edge",
-      "ToolTip": "Isto desabilitará funcionalidades de IA no Microsoft Edge, como a barra lateral com IA e funcionalidades do Copilot. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Isto desabilitará funcionalidades de IA no Microsoft Edge, como a barra lateral com IA e funcionalidades do Copilot. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando funcionalidades de IA no Microsoft Edge",
       "UndoLabel": "Habilitar funcionalidades de IA no Microsoft Edge",
       "ApplyUndoText": "Habilitando funcionalidades de IA no Microsoft Edge"
     },
     "DisableChromeAI": {
       "Label": "Desabilitar funcionalidades de IA no Google Chrome",
-      "ToolTip": "Desabilita as ferramentas e integrações de IA incorporadas ao Google Chrome, incluindo Gemini, pesquisa e sugestões com IA, assistência à escrita, preenchimento automático e muito mais. Também remove os modelos locais de IA. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Desabilita as ferramentas e integrações de IA incorporadas ao Google Chrome, incluindo Gemini, pesquisa e sugestões com IA, assistência à escrita, preenchimento automático e muito mais. Também remove os modelos locais de IA. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando funcionalidades de IA no Google Chrome",
       "UndoLabel": "Habilitar funcionalidades de IA no Google Chrome",
       "ApplyUndoText": "Habilitando funcionalidades de IA no Google Chrome"
     },
     "DisablePaintAI": {
       "Label": "Desabilitar funcionalidades de IA no Paint",
-      "ToolTip": "Isto desabilitará funcionalidades de IA no Paint, como a geração e edição de imagens com IA. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Isto desabilitará funcionalidades de IA no Paint, como a geração e edição de imagens com IA. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando funcionalidades de IA no Paint",
       "UndoLabel": "Habilitar funcionalidades de IA no Paint",
       "ApplyUndoText": "Habilitando funcionalidades de IA no Paint"
     },
     "DisableNotepadAI": {
       "Label": "Desabilitar funcionalidades de IA no Bloco de Notas",
-      "ToolTip": "Isto desabilitará funcionalidades de IA no Bloco de Notas, como as sugestões de escrita com IA. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Isto desabilitará funcionalidades de IA no Bloco de Notas, como as sugestões de escrita com IA. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando funcionalidades de IA no Bloco de Notas",
       "UndoLabel": "Habilitar funcionalidades de IA no Bloco de Notas",
       "ApplyUndoText": "Habilitando funcionalidades de IA no Bloco de Notas"
@@ -251,42 +286,50 @@
       "UndoLabel": "Habilitar atalho de teclado das Teclas de Aderência (5x shift)",
       "ApplyUndoText": "Habilitando o atalho de teclado das Teclas de Aderência"
     },
+    "EnableNumLock": {
+      "Label": "Ativar Num Lock na inicialização",
+      "ApplyText": "Ativando o Num Lock na inicialização"
+    },
+    "DisableNumLock": {
+      "Label": "Desativar Num Lock na inicialização",
+      "ApplyText": "Desativando o Num Lock na inicialização"
+    },
     "DisableWindowSnapping": {
-      "Label": "Desabilitar encaixe de janelas",
-      "ToolTip": "Isto desabilitará a capacidade de encaixar janelas nas laterais ou cantos da tela.",
-      "ApplyText": "Desabilitando encaixe de janelas",
-      "UndoLabel": "Habilitar encaixe de janelas",
-      "ApplyUndoText": "Habilitando encaixe de janelas"
+      "Label": "Desabilitar ajuste de janelas",
+      "ToolTip": "Isto desabilitará a capacidade de ajustar janelas nas laterais ou cantos da tela.",
+      "ApplyText": "Desabilitando ajuste de janelas",
+      "UndoLabel": "Habilitar ajuste de janelas",
+      "ApplyUndoText": "Habilitando ajuste de janelas"
     },
     "DisableSnapAssist": {
-      "Label": "Desabilitar sugestões de apps ao encaixar janelas",
-      "ToolTip": "Isto desabilitará as sugestões de apps quando você encaixar janelas nas laterais ou cantos da tela.",
+      "Label": "Desabilitar sugestões de apps ao ajustar janelas",
+      "ToolTip": "Isto desabilitará as sugestões de apps quando você ajustar janelas nas laterais ou cantos da tela.",
       "ApplyText": "Desabilitando as sugestões do Snap Assist",
-      "UndoLabel": "Habilitar sugestões de apps ao encaixar janelas",
+      "UndoLabel": "Habilitar sugestões de apps ao ajustar janelas",
       "ApplyUndoText": "Habilitando as sugestões do Snap Assist"
     },
     "DisableSnapLayouts": {
-      "Label": "Ocultar painel de layouts de snap no topo da tela e no botão de maximizar",
-      "ToolTip": "Isto desabilitará o painel de layouts de snap que aparece quando você passa o mouse sobre o botão de maximizar ou arrasta janelas para o topo da tela.",
-      "ApplyText": "Ocultando layouts de snap ao arrastar janelas para o topo da tela e no botão de maximizar",
-      "UndoLabel": "Mostrar painel de layouts de snap no topo da tela e no botão de maximizar",
-      "ApplyUndoText": "Mostrando layouts de snap ao arrastar janelas para o topo da tela e no botão de maximizar"
+      "Label": "Ocultar painel de layouts de ajuste no topo da tela e no botão de maximizar",
+      "ToolTip": "Isto desabilitará o painel de layouts de ajuste que aparece quando você passa o mouse sobre o botão de maximizar ou arrasta janelas para o topo da tela.",
+      "ApplyText": "Ocultando layouts de ajuste ao arrastar janelas para o topo da tela e no botão de maximizar",
+      "UndoLabel": "Mostrar painel de layouts de ajuste no topo da tela e no botão de maximizar",
+      "ApplyUndoText": "Mostrando layouts de ajuste ao arrastar janelas para o topo da tela e no botão de maximizar"
     },
     "HideTabsInAltTab": {
-      "Label": "Ocultar abas de apps ao encaixar ou pressionar Alt+Tab",
-      "ApplyText": "Desabilitar exibição de abas de apps ao encaixar ou pressionar Alt+Tab"
+      "Label": "Ocultar abas de apps ao ajustar janelas ou pressionar Alt+Tab",
+      "ApplyText": "Ocultando abas de apps ao ajustar janelas ou pressionar Alt+Tab"
     },
     "Show3TabsInAltTab": {
-      "Label": "Mostrar 3 abas de apps ao encaixar ou pressionar Alt+Tab",
-      "ApplyText": "Habilitar exibição de 3 abas de apps ao encaixar ou pressionar Alt+Tab"
+      "Label": "Mostrar 3 abas de apps ao ajustar janelas ou pressionar Alt+Tab",
+      "ApplyText": "Mostrando 3 abas de apps ao ajustar janelas ou pressionar Alt+Tab"
     },
     "Show5TabsInAltTab": {
-      "Label": "Mostrar 5 abas de apps ao encaixar ou pressionar Alt+Tab",
-      "ApplyText": "Habilitar exibição de 5 abas de apps ao encaixar ou pressionar Alt+Tab"
+      "Label": "Mostrar 5 abas de apps ao ajustar janelas ou pressionar Alt+Tab",
+      "ApplyText": "Mostrando 5 abas de apps ao ajustar janelas ou pressionar Alt+Tab"
     },
     "Show20TabsInAltTab": {
-      "Label": "Mostrar 20 abas de apps ao encaixar ou pressionar Alt+Tab",
-      "ApplyText": "Habilitar exibição de 20 abas de apps ao encaixar ou pressionar Alt+Tab"
+      "Label": "Mostrar 20 abas de apps ao ajustar janelas ou pressionar Alt+Tab",
+      "ApplyText": "Mostrando 20 abas de apps ao ajustar janelas ou pressionar Alt+Tab"
     },
     "TaskbarAlignLeft": {
       "Label": "Alinhar a barra de tarefas à esquerda",
@@ -322,19 +365,19 @@
       "ToolTip": "Isto desabilitará o botão 'Visualização de tarefas' na barra de tarefas, que permite ver todas as suas janelas abertas e áreas de trabalho virtuais.",
       "ApplyText": "Ocultando o botão de visualização de tarefas da barra de tarefas",
       "UndoLabel": "Mostrar botão 'Visualização de tarefas' na barra de tarefas",
-      "ApplyUndoText": "Mostrando o botão de visualização de tarefas da barra de tarefas"
+      "ApplyUndoText": "Mostrando o botão de visualização de tarefas na barra de tarefas"
     },
     "DisableWidgets": {
       "Label": "Desabilitar widgets na barra de tarefas e tela de bloqueio",
-      "ToolTip": "Isto desabilitará as funcionalidades de widgets no Windows, incluindo o botão de widgets na barra de tarefas e os widgets que podem aparecer na tela de bloqueio.",
+      "ToolTip": "Isto desabilitará os widgets na barra de tarefas e na tela de bloqueio, desinstalando os apps de widgets para todos os usuários.",
       "ApplyText": "Desabilitando widgets na barra de tarefas e tela de bloqueio"
     },
     "HideChat": {
-      "Label": "Ocultar ícone do Chat (meet now) na barra de tarefas",
-      "ToolTip": "Isto desabilitará o ícone do Chat (meet now) na barra de tarefas.",
+      "Label": "Ocultar ícone do Chat (Reunir agora) na barra de tarefas",
+      "ToolTip": "Isto desabilitará o ícone do Chat (Reunir agora) na barra de tarefas. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Ocultando o ícone do chat da barra de tarefas",
-      "UndoLabel": "Mostrar ícone do Chat (meet now) na barra de tarefas",
-      "ApplyUndoText": "Mostrando o ícone do chat da barra de tarefas"
+      "UndoLabel": "Mostrar ícone do Chat (Reunir agora) na barra de tarefas",
+      "ApplyUndoText": "Mostrando o ícone do chat na barra de tarefas"
     },
     "DisableStorageSense": {
       "Label": "Desabilitar limpeza automática de disco do Sensor de Armazenamento",
@@ -342,6 +385,13 @@
       "ApplyText": "Desabilitando limpeza automática de disco do Sensor de Armazenamento",
       "UndoLabel": "Habilitar limpeza automática de disco do Sensor de Armazenamento",
       "ApplyUndoText": "Habilitando limpeza automática de disco do Sensor de Armazenamento"
+    },
+    "DisableEdgeStartup": {
+      "Label": "Impedir que o Microsoft Edge inicie em segundo plano com o Windows",
+      "ToolTip": "Desativa a aceleração da inicialização (Startup Boost) e o modo em segundo plano para todos os usuários. O Edge não é pré-carregado ao entrar no Windows e os aplicativos e extensões param de funcionar ao fechar o navegador. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
+      "ApplyText": "Desativando a aceleração da inicialização (Startup Boost) e o modo em segundo plano do Microsoft Edge",
+      "UndoLabel": "Permitir que o Microsoft Edge inicie em segundo plano com o Windows",
+      "ApplyUndoText": "Removendo as políticas de aceleração da inicialização (Startup Boost) e modo em segundo plano do Microsoft Edge"
     },
     "DisableStartupDelay": {
       "Label": "Desabilitar o atraso dos aplicativos de inicialização",
@@ -359,31 +409,31 @@
     },
     "DisableBitlockerAutoEncryption": {
       "Label": "Desabilitar criptografia automática de dispositivos do BitLocker",
-      "ToolTip": "Para dispositivos que suportam, o Windows 11 habilita automaticamente a criptografia de dispositivos BitLocker. Desabilitar isso desligará a criptografia automática do dispositivo, mas você ainda pode habilitar manualmente a criptografia BitLocker se desejar. Unidades que já estão criptografadas com BitLocker permanecerão criptografadas quando esta configuração for aplicada.",
+      "ToolTip": "Para dispositivos que suportam, o Windows 11 habilita automaticamente a criptografia de dispositivos BitLocker. Esta configuração desliga a criptografia automática do dispositivo, mas você ainda pode habilitar manualmente a criptografia BitLocker se desejar. Unidades que já estão criptografadas com BitLocker permanecerão criptografadas quando esta configuração for aplicada.",
       "ApplyText": "Desabilitando criptografia automática de dispositivos do BitLocker",
       "UndoLabel": "Habilitar criptografia automática de dispositivos do BitLocker",
       "ApplyUndoText": "Habilitando criptografia automática de dispositivos do BitLocker"
     },
     "DisableModernStandbyNetworking": {
       "Label": "Desabilitar conectividade de rede do Modern Standby",
-      "ToolTip": "Por padrão, dispositivos que suportam Modern Standby mantêm conectividade de rede durante o modo de suspensão. Desabilitar a conectividade de rede durante o Modern Standby pode ajudar a economizar bateria.",
+      "ToolTip": "Por padrão, dispositivos que suportam Modern Standby mantêm conectividade de rede durante o modo de suspensão. Desabilitar a conectividade de rede durante o Modern Standby pode ajudar a economizar bateria. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando conectividade de rede durante o Modern Standby",
       "UndoLabel": "Habilitar conectividade de rede do Modern Standby",
       "ApplyUndoText": "Habilitando conectividade de rede durante o Modern Standby"
     },
     "EnableEndTask": {
       "Label": "Mostrar opção 'Finalizar tarefa' no menu de contexto da barra de tarefas",
-      "ToolTip": "Quando habilitado, adiciona uma opção 'Finalizar tarefa' ao menu de contexto de clique direito para apps na barra de tarefas, permitindo que você feche apps forçadamente rapidamente.",
+      "ToolTip": "Quando habilitado, adiciona uma opção 'Finalizar tarefa' ao menu de contexto de clique direito para apps na barra de tarefas, permitindo forçar rapidamente o fechamento de apps.",
       "ApplyText": "Habilitando a opção 'Finalizar tarefa' no menu de contexto de clique direito da barra de tarefas",
       "UndoLabel": "Ocultar opção 'Finalizar tarefa' no menu de contexto da barra de tarefas",
       "ApplyUndoText": "Desabilitando a opção 'Finalizar tarefa' no menu de contexto de clique direito da barra de tarefas"
     },
     "EnableLastActiveClick": {
-      "Label": "Habilitar comportamento 'Último clique ativo' para apps da barra de tarefas",
+      "Label": "Abrir a última janela ativa ao clicar em um app da barra de tarefas",
       "ToolTip": "Quando habilitado, clicar em um app na barra de tarefas mudará para a última janela ativa desse app, em vez de mostrar apenas a visualização em miniatura.",
-      "ApplyText": "Habilitando o comportamento 'Último clique ativo' na área de apps da barra de tarefas",
-      "UndoLabel": "Desabilitar comportamento 'Último clique ativo' para apps da barra de tarefas",
-      "ApplyUndoText": "Desabilitando o comportamento 'Último clique ativo' na área de apps da barra de tarefas"
+      "ApplyText": "Habilitando a abertura da última janela ativa ao clicar em um app da barra de tarefas",
+      "UndoLabel": "Mostrar a visualização em miniatura ao clicar em um app da barra de tarefas",
+      "ApplyUndoText": "Habilitando a visualização em miniatura ao clicar em um app da barra de tarefas"
     },
     "CombineTaskbarAlways": {
       "Label": "Sempre combinar botões da barra de tarefas e ocultar rótulos na tela principal",
@@ -434,26 +484,26 @@
       "ApplyUndoText": "Definindo a barra de tarefas para mostrar ícones de apps em todas as barras de tarefas"
     },
     "ExplorerToHome": {
-      "Label": "Alterar a localização padrão que o Explorador de Arquivos abre para 'Inicial'",
-      "ApplyText": "Alterando a localização padrão que o Explorador de Arquivos abre para, para 'Inicial'"
+      "Label": "Alterar o local padrão de abertura do Explorador de Arquivos para 'Início'",
+      "ApplyText": "Alterando o local padrão de abertura do Explorador de Arquivos para 'Início'"
     },
     "ExplorerToThisPC": {
-      "Label": "Alterar a localização padrão que o Explorador de Arquivos abre para 'Este Computador'",
-      "ApplyText": "Alterando a localização padrão que o Explorador de Arquivos abre para, para 'Este Computador'",
-      "UndoLabel": "Alterar a localização padrão que o Explorador de Arquivos abre para 'Inicial'",
-      "ApplyUndoText": "Alterando a localização padrão que o Explorador de Arquivos abre para, para 'Inicial'"
+      "Label": "Alterar o local padrão de abertura do Explorador de Arquivos para 'Este Computador'",
+      "ApplyText": "Alterando o local padrão de abertura do Explorador de Arquivos para 'Este Computador'",
+      "UndoLabel": "Alterar o local padrão de abertura do Explorador de Arquivos para 'Início'",
+      "ApplyUndoText": "Alterando o local padrão de abertura do Explorador de Arquivos para 'Início'"
     },
     "ExplorerToDownloads": {
-      "Label": "Alterar a localização padrão que o Explorador de Arquivos abre para 'Downloads'",
-      "ApplyText": "Alterando a localização padrão que o Explorador de Arquivos abre para, para 'Downloads'",
-      "UndoLabel": "Alterar a localização padrão que o Explorador de Arquivos abre para 'Inicial'",
-      "ApplyUndoText": "Alterando a localização padrão que o Explorador de Arquivos abre para, para 'Inicial'"
+      "Label": "Alterar o local padrão de abertura do Explorador de Arquivos para 'Downloads'",
+      "ApplyText": "Alterando o local padrão de abertura do Explorador de Arquivos para 'Downloads'",
+      "UndoLabel": "Alterar o local padrão de abertura do Explorador de Arquivos para 'Início'",
+      "ApplyUndoText": "Alterando o local padrão de abertura do Explorador de Arquivos para 'Início'"
     },
     "ExplorerToOneDrive": {
-      "Label": "Alterar a localização padrão que o Explorador de Arquivos abre para 'OneDrive'",
-      "ApplyText": "Alterando a localização padrão que o Explorador de Arquivos abre para, para 'OneDrive'",
-      "UndoLabel": "Alterar a localização padrão que o Explorador de Arquivos abre para 'Inicial'",
-      "ApplyUndoText": "Alterando a localização padrão que o Explorador de Arquivos abre para, para 'Inicial'"
+      "Label": "Alterar o local padrão de abertura do Explorador de Arquivos para 'OneDrive'",
+      "ApplyText": "Alterando o local padrão de abertura do Explorador de Arquivos para 'OneDrive'",
+      "UndoLabel": "Alterar o local padrão de abertura do Explorador de Arquivos para 'Início'",
+      "ApplyUndoText": "Alterando o local padrão de abertura do Explorador de Arquivos para 'Início'"
     },
     "ShowKnownFileExt": {
       "Label": "Mostrar extensões de arquivo para tipos de arquivo conhecidos",
@@ -474,25 +524,25 @@
       "ToolTip": "Por padrão, o Windows mostra unidades removíveis tanto em 'Este Computador' quanto no painel de navegação com sua própria entrada. Habilite esta configuração para mostrar unidades removíveis apenas em 'Este Computador'.",
       "ApplyText": "Ocultando entradas duplicadas de unidades removíveis do painel de navegação do Explorador de Arquivos",
       "UndoLabel": "Mostrar entradas duplicadas de unidades removíveis",
-      "ApplyUndoText": "Mostrando entradas duplicadas de unidades removíveis do painel de navegação do Explorador de Arquivos"
+      "ApplyUndoText": "Mostrando entradas duplicadas de unidades removíveis no painel de navegação do Explorador de Arquivos"
     },
     "HideHome": {
-      "Label": "Ocultar 'Inicial' do painel de navegação",
-      "ToolTip": "Oculta a seção 'Inicial' do painel de navegação do Explorador de Arquivos. Aviso: os atalhos do Acesso rápido podem não ser atualizados até você reiniciar o PC ou o Explorador de Arquivos.",
-      "ApplyText": "Ocultando a seção 'Inicial' do painel de navegação do Explorador de Arquivos",
-      "UndoLabel": "Mostrar 'Inicial' do painel de navegação",
-      "ApplyUndoText": "Mostrando a seção 'Inicial' do painel de navegação do Explorador de Arquivos"
+      "Label": "Ocultar 'Início' do painel de navegação",
+      "ToolTip": "Oculta a seção 'Início' do painel de navegação do Explorador de Arquivos. Aviso: os atalhos do Acesso rápido podem não ser atualizados até você reiniciar o PC ou o Explorador de Arquivos.",
+      "ApplyText": "Ocultando a seção 'Início' do painel de navegação do Explorador de Arquivos",
+      "UndoLabel": "Mostrar 'Início' no painel de navegação",
+      "ApplyUndoText": "Mostrando a seção 'Início' no painel de navegação do Explorador de Arquivos"
     },
     "HideGallery": {
       "Label": "Ocultar 'Galeria' do painel de navegação",
       "ToolTip": "Oculta a seção 'Galeria' do painel de navegação do Explorador de Arquivos.",
       "ApplyText": "Ocultando a seção 'Galeria' do painel de navegação do Explorador de Arquivos",
-      "UndoLabel": "Mostrar 'Galeria' do painel de navegação",
-      "ApplyUndoText": "Mostrando a seção 'Galeria' do painel de navegação do Explorador de Arquivos"
+      "UndoLabel": "Mostrar 'Galeria' no painel de navegação",
+      "ApplyUndoText": "Mostrando a seção 'Galeria' no painel de navegação do Explorador de Arquivos"
     },
     "DisableTransparency": {
       "Label": "Desabilitar efeitos de transparência",
-      "ToolTip": "Isto desabilitará os efeitos de transparência no Windows e nas interfaces. Isso pode ajudar a melhorar o desempenho em hardware mais antigo.",
+      "ToolTip": "Isto desabilitará os efeitos de transparência no Windows. Isso pode ajudar a melhorar o desempenho em hardware mais antigo.",
       "ApplyText": "Desabilitando efeitos de transparência",
       "UndoLabel": "Habilitar efeitos de transparência",
       "ApplyUndoText": "Habilitando efeitos de transparência"
@@ -509,18 +559,18 @@
       "ToolTip": "Isto impedirá que seu PC esteja entre os primeiros a receber novas atualizações que não sejam de segurança. Seu PC ainda receberá essas atualizações eventualmente.",
       "ApplyText": "Impedindo o Windows de receber atualizações assim que estiverem disponíveis",
       "UndoLabel": "Permitir receber atualizações assim que estiverem disponíveis",
-      "ApplyUndoText": "Permitindo o Windows de receber atualizações assim que estiverem disponíveis"
+      "ApplyUndoText": "Permitindo que o Windows receba atualizações assim que estiverem disponíveis"
     },
     "PreventUpdateAutoReboot": {
       "Label": "Impedir reinicializações automáticas após atualizações enquanto conectado",
-      "ToolTip": "Isto impedirá que seu PC reinicie automaticamente após atualizações enquanto qualquer usuário estiver conectado.",
+      "ToolTip": "Impede que o Windows reinicie automaticamente após as atualizações enquanto houver um usuário conectado. Isto também configura o Windows para baixar atualizações automaticamente e instalá-las de forma agendada. O Windows ainda poderá reiniciar automaticamente se o prazo de uma atualização for atingido. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Impedindo reinicializações automáticas após atualizações enquanto conectado",
       "UndoLabel": "Permitir reinicializações automáticas após atualizações enquanto conectado",
       "ApplyUndoText": "Permitindo reinicializações automáticas após atualizações enquanto conectado"
     },
     "DisableDriverUpdates": {
       "Label": "Desativar atualizações de drivers pelo Windows Update",
-      "ToolTip": "Impede que o Windows baixe e instale atualizações de drivers automaticamente por meio das atualizações de qualidade regulares do Windows. O Windows ainda pode instalar drivers automaticamente para novos dispositivos. Os drivers incluídos em atualizações de segurança, críticas ou de recursos ainda podem ser instalados.",
+      "ToolTip": "Impede que o Windows baixe e instale atualizações de drivers automaticamente por meio das atualizações de qualidade regulares do Windows. O Windows ainda pode instalar drivers automaticamente para novos dispositivos. Os drivers incluídos em atualizações de segurança, críticas ou de recursos ainda podem ser instalados. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desativando atualizações de drivers pelo Windows Update",
       "UndoLabel": "Ativar atualizações de drivers pelo Windows Update",
       "ApplyUndoText": "Ativando atualizações de drivers pelo Windows Update"
@@ -534,7 +584,7 @@
     },
     "DisableDeviceAutoAppDownload": {
       "Label": "Impedir a instalação automática de apps de dispositivos e fabricantes",
-      "ToolTip": "Impede que o Windows instale silenciosamente apps complementares quando você conectar certos dispositivos, como monitores ou mouses, e impede que fabricantes de PC instalem automaticamente seus próprios softwares, como Armoury Crate ou Lenovo Vantage. Seus dispositivos continuarão funcionando normalmente, e apps já instalados não serão removidos. Alguns dispositivos mais antigos podem precisar que o software seja instalado manualmente, e softwares antirroubo integrados em alguns notebooks deixarão de funcionar.",
+      "ToolTip": "Impede que o Windows instale silenciosamente apps complementares quando você conectar certos dispositivos, como monitores ou mouses, e impede que fabricantes de PC instalem automaticamente seus próprios softwares, como Armoury Crate ou Lenovo Vantage. Seus dispositivos continuarão funcionando normalmente, e apps já instalados não serão removidos. Alguns dispositivos mais antigos podem precisar que o software seja instalado manualmente, e softwares antirroubo integrados em alguns notebooks deixarão de funcionar. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Impedindo a instalação automática de apps de dispositivos e fabricantes",
       "UndoLabel": "Permitir a instalação automática de apps de dispositivos e fabricantes",
       "ApplyUndoText": "Permitindo a instalação automática de apps de dispositivos e fabricantes"
@@ -547,29 +597,29 @@
       "Label": "Ocultar 'OneDrive' do painel de navegação",
       "ToolTip": "Oculta a seção 'OneDrive' do painel de navegação do Explorador de Arquivos.",
       "ApplyText": "Ocultando a seção 'OneDrive' do painel de navegação do Explorador de Arquivos",
-      "UndoLabel": "Mostrar 'OneDrive' do painel de navegação",
-      "ApplyUndoText": "Mostrando a seção 'OneDrive' do painel de navegação do Explorador de Arquivos"
+      "UndoLabel": "Mostrar 'OneDrive' no painel de navegação",
+      "ApplyUndoText": "Mostrando a seção 'OneDrive' no painel de navegação do Explorador de Arquivos"
     },
     "Hide3dObjects": {
       "Label": "Ocultar pasta 'Objetos 3D' em 'Este Computador'",
       "ToolTip": "Oculta a pasta 'Objetos 3D' do painel de navegação do Explorador de Arquivos.",
       "ApplyText": "Ocultando a pasta 'Objetos 3D' do painel de navegação do Explorador de Arquivos",
       "UndoLabel": "Mostrar pasta 'Objetos 3D' em 'Este Computador'",
-      "ApplyUndoText": "Mostrando a pasta 'Objetos 3D' do painel de navegação do Explorador de Arquivos"
+      "ApplyUndoText": "Mostrando a pasta 'Objetos 3D' no painel de navegação do Explorador de Arquivos"
     },
     "HideMusic": {
       "Label": "Ocultar pasta 'Músicas' em 'Este Computador'",
       "ToolTip": "Oculta a pasta 'Músicas' do painel de navegação do Explorador de Arquivos.",
       "ApplyText": "Ocultando a pasta 'Músicas' do painel de navegação do Explorador de Arquivos",
       "UndoLabel": "Mostrar pasta 'Músicas' em 'Este Computador'",
-      "ApplyUndoText": "Mostrando a pasta 'Músicas' do painel de navegação do Explorador de Arquivos"
+      "ApplyUndoText": "Mostrando a pasta 'Músicas' no painel de navegação do Explorador de Arquivos"
     },
     "AddFoldersToThisPC": {
       "Label": "Adicionar pastas comuns de volta à página 'Este Computador'",
       "ToolTip": "Esta configuração adicionará pastas comuns como Área de Trabalho, Documentos, Downloads, Músicas, Imagens e Vídeos de volta à página 'Este Computador' no Explorador de Arquivos.",
       "ApplyText": "Adicionando todas as pastas comuns (Área de Trabalho, Downloads, etc.) de volta ao 'Este Computador' no Explorador de Arquivos",
       "UndoLabel": "Remover pastas comuns da página 'Este Computador'",
-      "ApplyUndoText": "Removendo todas as pastas comuns (Área de Trabalho, Downloads, etc.) de volta ao 'Este Computador' no Explorador de Arquivos"
+      "ApplyUndoText": "Removendo todas as pastas comuns (Área de Trabalho, Downloads, etc.) de 'Este Computador' no Explorador de Arquivos"
     },
     "HideIncludeInLibrary": {
       "Label": "Ocultar opção 'Incluir na biblioteca' no menu de contexto",
@@ -592,12 +642,26 @@
       "UndoLabel": "Mostrar opção 'Compartilhar' no menu de contexto",
       "ApplyUndoText": "Mostrando 'Compartilhar' no menu de contexto"
     },
+    "DisableExplorerPreloading": {
+      "Label": "Desativar o pré-carregamento do Explorador de Arquivos",
+      "ToolTip": "O Windows pré-carrega o Explorador de Arquivos para que ele abra mais rápido. Isso consome memória mesmo com todas as janelas fechadas. Desativar o pré-carregamento pode reduzir o uso de memória, mas o Explorador pode demorar mais para abrir.",
+      "ApplyText": "Desativando o pré-carregamento do Explorador de Arquivos",
+      "UndoLabel": "Ativar o pré-carregamento do Explorador de Arquivos",
+      "ApplyUndoText": "Ativando o pré-carregamento do Explorador de Arquivos"
+    },
     "DisableBraveBloat": {
       "Label": "Desabilitar bloat no navegador Brave (IA, Crypto, etc.)",
-      "ToolTip": "Isto desabilitará as funcionalidades de IA integradas do Brave, carteira Crypto, Notícias, Rewards, Talk e VPN. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Isto desabilitará as funcionalidades de IA integradas do Brave, carteira Crypto, Notícias, Rewards, Talk e VPN. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "ApplyText": "Desabilitando IA, Crypto, Notícias, Rewards, Talk e VPN no navegador Brave",
       "UndoLabel": "Habilitar funcionalidades do navegador Brave (IA, Crypto, etc.)",
       "ApplyUndoText": "Habilitando IA, Crypto, Notícias, Rewards, Talk e VPN no navegador Brave"
+    },
+    "DisableLockScreen": {
+      "Label": "Desabilitar a tela de bloqueio",
+      "ToolTip": "Ignora a tela de bloqueio e vai direto para a tela de entrada ao iniciar, despertar ou bloquear o PC. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
+      "ApplyText": "Desabilitando a tela de bloqueio",
+      "UndoLabel": "Habilitar a tela de bloqueio",
+      "ApplyUndoText": "Habilitando a tela de bloqueio"
     },
     "EnableWindowsSandbox": {
       "Label": "Habilitar Windows Sandbox",
@@ -608,7 +672,7 @@
     },
     "EnableWindowsSubsystemForLinux": {
       "Label": "Habilitar Subsistema do Windows para Linux",
-      "ToolTip": "O Subsistema do Windows para Linux permite que você execute um ambiente Linux diretamente no Windows sem a necessidade de uma máquina virtual.",
+      "ToolTip": "O Subsistema do Windows para Linux permite que você execute um ambiente Linux diretamente no Windows sem a necessidade de uma máquina virtual separada. Isto também ativa a Plataforma de Máquina Virtual, que é desativada novamente ao desfazer esta configuração.",
       "ApplyText": "Habilitando Subsistema do Windows para Linux",
       "UndoLabel": "Desabilitar Subsistema do Windows para Linux",
       "ApplyUndoText": "Desabilitando Subsistema do Windows para Linux"
@@ -660,9 +724,17 @@
     }
   },
   "UiGroups": {
+    "NumLock": {
+      "Label": "Num Lock na inicialização",
+      "ToolTip": "Define o estado do Num Lock para o perfil selecionado e a tela de entrada de todos os usuários. As outras teclas de bloqueio permanecem inalteradas.",
+      "Values": {
+        "EnableNumLock": "Ativado",
+        "DisableNumLock": "Desativado"
+      }
+    },
     "DesktopSpotlight": {
       "Label": "Destaque do Windows na área de trabalho",
-      "ToolTip": "Esta configuração controla a opção de papel de parede do destaque do Windows. Mantenha o papel de parede rotativo com ou sem o atalho 'Saiba mais sobre esta imagem', ou desabilite o destaque do Windows completamente.",
+      "ToolTip": "Esta configuração controla a opção de papel de parede do destaque do Windows. Mantenha o papel de parede rotativo com ou sem o atalho 'Saiba mais sobre esta imagem', ou desabilite o destaque do Windows completamente. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "Values": {
         "EnableDesktopSpotlight": "Mostrar atalho 'Saiba mais sobre esta imagem' (Padrão)",
         "HideDesktopSpotlightIcon": "Ocultar atalho 'Saiba mais sobre esta imagem'",
@@ -708,7 +780,7 @@
     },
     "ClearStart": {
       "Label": "Remover apps fixados do Menu Iniciar",
-      "ToolTip": "Esta configuração permite que você remova rapidamente todos os apps fixados do Menu Iniciar.",
+      "ToolTip": "Esta configuração permite que você desafixe rapidamente todos os apps fixados do Menu Iniciar.",
       "Values": {
         "ClearStart": "Remover para o usuário selecionado",
         "ClearStartAllUsers": "Remover para todos os usuários"
@@ -716,9 +788,9 @@
     },
     "ExplorerLocation": {
       "Label": "Abrir Explorador de Arquivos em",
-      "ToolTip": "Esta configuração permite que você escolha a localização padrão que o Explorador de Arquivos abre.",
+      "ToolTip": "Esta configuração permite que você escolha o local padrão em que o Explorador de Arquivos abre.",
       "Values": {
-        "ExplorerToHome": "Inicial (Padrão)",
+        "ExplorerToHome": "Início (Padrão)",
         "ExplorerToThisPC": "Este Computador",
         "ExplorerToDownloads": "Downloads",
         "ExplorerToOneDrive": "OneDrive"
@@ -735,8 +807,8 @@
       }
     },
     "ShowTabsInAltTab": {
-      "Label": "Mostrar abas de apps ao encaixar ou pressionar Alt+Tab",
-      "ToolTip": "Esta configuração permite que você escolha se deseja mostrar abas de apps (como abas do navegador Edge) ao encaixar janelas ou pressionar Alt+Tab.",
+      "Label": "Mostrar abas de apps ao ajustar janelas ou pressionar Alt+Tab",
+      "ToolTip": "Esta configuração permite que você escolha se deseja mostrar abas de apps (como abas do navegador Edge) ao ajustar janelas ou pressionar Alt+Tab.",
       "Values": {
         "HideTabsInAltTab": "Não mostrar abas",
         "Show3TabsInAltTab": "Mostrar 3 abas mais recentes (Padrão)",
@@ -746,7 +818,7 @@
     },
     "StartAllAppsView": {
       "Label": "Visualização 'Todos os Apps' do Menu Iniciar",
-      "ToolTip": "Esta configuração permite que você altere o layout da seção 'Todos os Apps' no Menu Iniciar, ou oculte completamente. Ocultar esta seção pode dificultar a localização de apps instalados no seu sistema. Esta funcionalidade usa políticas, que bloqueiam certas configurações.",
+      "ToolTip": "Esta configuração permite que você altere o layout da seção 'Todos os Apps' no Menu Iniciar, ou oculte completamente. Ocultar esta seção pode dificultar a localização de apps instalados no seu sistema. Esta funcionalidade usa políticas, então algumas configurações podem aparecer esmaecidas ou exibir \"Gerenciado pela sua organização\".",
       "Values": {
         "DisableStartAllApps": "Ocultar",
         "StartAllAppsCategory": "Categoria (Padrão)",

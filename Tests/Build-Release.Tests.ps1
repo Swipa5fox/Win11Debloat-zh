@@ -1,4 +1,4 @@
-﻿BeforeAll {
+BeforeAll {
     $repositoryRoot = Split-Path -Parent $PSScriptRoot
     $buildScript = Join-Path $repositoryRoot 'Tools/Build-Release.ps1'
     $releasePath = Join-Path $TestDrive 'release'
@@ -37,8 +37,8 @@ Describe 'Release packaging' {
         $sourceLocales.Count | Should -BeGreaterThan 2 -Because 'the repository keeps every upstream locale for conflict-free merges'
     }
 
-    It 'excludes development files and existing user data' {
-        foreach ($path in 'Tests', 'Tools', '.github', '.git', '.gitignore', 'Logs', 'Backups', 'LastUsedSettings.json', 'Config/LastUsedSettings.json') {
+    It 'excludes development files, existing user data and the launcher' {
+        foreach ($path in 'Scripts/Get.ps1', 'Tests', 'Tools', '.github', '.git', '.gitattributes', '.gitignore', 'Logs', 'Backups', 'LastUsedSettings.json', 'Config/LastUsedSettings.json') {
             Test-Path -LiteralPath (Join-Path $packagePath $path) | Should -BeFalse
         }
     }
@@ -47,7 +47,7 @@ Describe 'Release packaging' {
         $hash = (Get-FileHash -LiteralPath (Join-Path $releasePath 'Win11Debloat.zip')).Hash.ToLowerInvariant()
         [IO.File]::ReadAllText((Join-Path $releasePath 'SHA256SUMS')) | Should -BeExactly "$hash  Win11Debloat.zip`n"
         (Get-FileHash -LiteralPath (Join-Path $releasePath 'Get.ps1')).Hash |
-            Should -Be (Get-FileHash -LiteralPath (Join-Path $packagePath 'Scripts/Get.ps1')).Hash
+            Should -Be (Get-FileHash -LiteralPath (Join-Path $repositoryRoot 'Scripts/Get.ps1')).Hash
     }
 
     It 'includes new files automatically and prunes exclusions and nested output' {
@@ -69,10 +69,10 @@ Describe 'Release packaging' {
         $extracted = Join-Path $TestDrive 'fixture-extracted'
         Expand-Archive -LiteralPath (Join-Path $output 'Win11Debloat.zip') -DestinationPath $extracted
         $root = Join-Path $extracted "Win11Debloat-$version"
-        foreach ($path in 'extra.txt', 'NewRuntime/data.txt', 'Scripts/NewHelper.ps1', 'Scripts/Get.ps1', 'Config/Languages/en-US/Apps.json', 'Config/Languages/zh-CN/Apps.json') {
+        foreach ($path in 'extra.txt', 'NewRuntime/data.txt', 'Scripts/NewHelper.ps1', 'Config/Languages/en-US/Apps.json', 'Config/Languages/zh-CN/Apps.json') {
             Test-Path -LiteralPath (Join-Path $root $path) | Should -BeTrue
         }
-        foreach ($path in 'Tests', 'Tools', '.git', '.github', '.gitignore', 'Logs', 'Backups', 'LastUsedSettings.json', 'Config/LastUsedSettings.json', 'output') {
+        foreach ($path in 'Scripts/Get.ps1', 'Tests', 'Tools', '.git', '.github', '.gitignore', 'Logs', 'Backups', 'LastUsedSettings.json', 'Config/LastUsedSettings.json', 'output') {
             Test-Path -LiteralPath (Join-Path $root $path) | Should -BeFalse
         }
     }
@@ -96,7 +96,8 @@ Describe 'Release packaging' {
         Expand-Archive -LiteralPath (Join-Path $output 'Win11Debloat.zip') -DestinationPath $extracted
         $root = Join-Path $extracted "Win11Debloat-$version"
         Test-Path -LiteralPath (Join-Path $root 'Win11Debloat.ps1') | Should -BeTrue
-        Test-Path -LiteralPath (Join-Path $root 'Scripts/Get.ps1') | Should -BeTrue
+        Test-Path -LiteralPath (Join-Path $root 'Scripts/Get.ps1') | Should -BeFalse
+        Test-Path -LiteralPath (Join-Path $output 'Get.ps1') | Should -BeTrue
         Test-Path -LiteralPath (Join-Path $root 'Tools') | Should -BeFalse
     }
 
@@ -113,9 +114,11 @@ Describe 'Release packaging' {
 Describe 'Packaged archive through the launcher' {
     It 'verifies and really extracts the release to the expected launch path' {
         $originalTemp = $env:TEMP
+        $originalTmp = $env:TMP
         $launcherTemp = Join-Path $TestDrive 'launcher'
         New-Item -ItemType Directory -Path $launcherTemp | Out-Null
         $env:TEMP = $launcherTemp
+        $env:TMP = $launcherTemp # Windows checks TMP before TEMP
         $archiveBytes = [IO.File]::ReadAllBytes((Join-Path $releasePath 'Win11Debloat.zip'))
         $sumsText = [IO.File]::ReadAllText((Join-Path $releasePath 'SHA256SUMS'))
         Mock Clear-Host {}
@@ -143,6 +146,9 @@ Describe 'Packaged archive through the launcher' {
             Test-Path -LiteralPath (Join-Path $launcherTemp 'Win11Debloat/Schemas/MainWindow.xaml') | Should -BeTrue
             Should -Invoke Start-Process -Times 1 -Exactly -ParameterFilter { $ArgumentList -like '*Win11Debloat.ps1*' }
         }
-        finally { $env:TEMP = $originalTemp }
+        finally {
+            $env:TEMP = $originalTemp
+            $env:TMP = $originalTmp
+        }
     }
 }

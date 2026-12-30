@@ -2,7 +2,6 @@ BeforeAll {
     function Test-StoreSearchSuggestionsDisabledForAllUsers { $false }
     function Test-StoreSearchSuggestionsDisabled { param($StoreAppsDatabase) $false }
     function Get-StoreAppsDatabasePathForUser { param($UserName) 'store.db' }
-    function Get-UserName { 'Alice' }
     function Test-WindowsOptionalFeatureEnabled { param($FeatureName) $false }
     function Get-RegFileOperations { param($regFilePath) @() }
     function Split-RegistryPath { param($path) $null }
@@ -18,6 +17,7 @@ BeforeAll {
         return $key
     }
 
+    . (Join-Path $PSScriptRoot '..\Scripts\Helpers\Get-TargetProfileName.ps1')
     . (Join-Path $PSScriptRoot '..\Scripts\Features\Get-CurrentTweakState.ps1')
 }
 
@@ -53,7 +53,6 @@ Describe 'Test-FeatureApplied - special features' {
         Mock Test-StoreSearchSuggestionsDisabledForAllUsers { $true }
         Mock Test-StoreSearchSuggestionsDisabled { $true }
         Mock Get-StoreAppsDatabasePathForUser { 'store.db' }
-        Mock Get-UserName { 'Alice' }
         Mock Test-WindowsOptionalFeatureEnabled { $true }
     }
 
@@ -77,6 +76,15 @@ Describe 'Test-FeatureApplied - special features' {
         Should -Invoke Test-StoreSearchSuggestionsDisabled -Times $UserCalls -Exactly -ParameterFilter { $StoreAppsDatabase -eq 'store.db' }
     }
 
+    It 'checks the Store database of <Case>' -ForEach @(
+        @{ Case = 'the running user without passing a name'; Params = @{}; Expected = '' }
+        @{ Case = 'the user passed with -User'; Params = @{ User = 'Bob' }; Expected = 'Bob' }
+    ) {
+        $script:Params = $Params
+        Test-FeatureApplied -FeatureId 'DisableStoreSearchSuggestions' | Should -BeTrue
+        Should -Invoke Get-StoreAppsDatabasePathForUser -Times 1 -Exactly -ParameterFilter { "$UserName" -eq $Expected }
+    }
+
     It 'checks the expected optional feature for Windows Sandbox' {
         Test-FeatureApplied -FeatureId 'EnableWindowsSandbox' | Should -BeTrue
         Should -Invoke Test-WindowsOptionalFeatureEnabled -Times 1 -Exactly -ParameterFilter { $FeatureName -eq 'Containers-DisposableClientVM' }
@@ -88,6 +96,74 @@ Describe 'Test-FeatureApplied - special features' {
     ) {
         Mock Test-WindowsOptionalFeatureEnabled { param($FeatureName) $FeatureName -ne $DisabledFeature }
         Test-FeatureApplied -FeatureId 'EnableWindowsSubsystemForLinux' | Should -Be $Expected
+    }
+}
+
+Describe 'Test-FeatureApplied - Store search suggestions' {
+    BeforeAll {
+        # Compare with the real catalog entry and registry file
+        . (Join-Path $PSScriptRoot '..\Scripts\Helpers\Get-RegFileOperations.ps1')
+        . (Join-Path $PSScriptRoot '..\Scripts\Helpers\Registry-PathHelpers.ps1')
+        $catalog = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Config\Features.json') -Raw | ConvertFrom-Json
+        $script:storeFeature = $catalog.Features | Where-Object FeatureId -eq 'DisableStoreSearchSuggestions'
+    }
+
+    BeforeEach {
+        $script:Params = @{}
+        $script:RegfilesPath = Join-Path $PSScriptRoot '..\Regfiles'
+        $script:Features = @{ DisableStoreSearchSuggestions = $script:storeFeature }
+    }
+
+    It 'returns <Expected> when store.db is blocked: <Blocked>, and the setting is: <Setting>' -ForEach @(
+        @{ Blocked = $false; Setting = 0; Expected = $true }
+        @{ Blocked = $false; Setting = 1; Expected = $false }
+        @{ Blocked = $false; Setting = $null; Expected = $false }
+        @{ Blocked = $false; Setting = 'missing key'; Expected = $false }
+        @{ Blocked = $true; Setting = 0; Expected = $true }
+        @{ Blocked = $true; Setting = 1; Expected = $true }
+        @{ Blocked = $true; Setting = $null; Expected = $true }
+    ) {
+        $key = if ($Setting -eq 'missing key') { $null }
+        elseif ($null -eq $Setting) { New-CurrentStateRegistryKey }
+        else {
+            New-CurrentStateRegistryKey -Values @{ IsStoreSuggestionsEnabled = $Setting } -Kinds @{ IsStoreSuggestionsEnabled = [Microsoft.Win32.RegistryValueKind]::DWord }
+        }
+        $root = [PSCustomObject]@{ Key = $key }
+        $root | Add-Member ScriptMethod OpenSubKey { param($path, $writable) if ($path -eq 'Software\Microsoft\Windows\CurrentVersion\SearchSettings') { $this.Key } }
+        Mock Get-RegistryRootKey { $root }
+        Mock Test-StoreSearchSuggestionsDisabled { $Blocked }
+
+        Test-FeatureApplied -FeatureId 'DisableStoreSearchSuggestions' | Should -Be $Expected
+    }
+}
+
+Describe 'Test-FeatureApplied - cloud search policy' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..\Scripts\Helpers\Get-RegFileOperations.ps1')
+        . (Join-Path $PSScriptRoot '..\Scripts\Helpers\Registry-PathHelpers.ps1')
+        $catalog = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Config\Features.json') -Raw | ConvertFrom-Json
+        $script:cloudFeature = $catalog.Features | Where-Object FeatureId -eq 'DisableCloudSearch'
+    }
+
+    It 'returns <Expected> when AllowCloudSearch is: <Setting>' -ForEach @(
+        @{ Setting = 0; Expected = $true }
+        @{ Setting = 1; Expected = $false }
+        @{ Setting = 2; Expected = $false } # The "User Selected" policy option
+        @{ Setting = $null; Expected = $false }
+    ) {
+        $script:Params = @{}
+        $script:RegfilesPath = Join-Path $PSScriptRoot '..\Regfiles'
+        $script:Features = @{ DisableCloudSearch = $script:cloudFeature }
+        # The Bing tweak alone must not count as this tweak
+        $values = @{ AllowCortana = 0; CortanaConsent = 0 }
+        if ($null -ne $Setting) { $values.AllowCloudSearch = $Setting }
+        $kinds = @{}
+        foreach ($name in $values.Keys) { $kinds[$name] = [Microsoft.Win32.RegistryValueKind]::DWord }
+        $root = [PSCustomObject]@{ Key = New-CurrentStateRegistryKey -Values $values -Kinds $kinds }
+        $root | Add-Member ScriptMethod OpenSubKey { param($path, $writable) if ($path -eq 'SOFTWARE\Policies\Microsoft\Windows\Windows Search') { $this.Key } }
+        Mock Get-RegistryRootKey { if ($hiveName -eq 'HKEY_LOCAL_MACHINE') { $root } }
+
+        Test-FeatureApplied -FeatureId 'DisableCloudSearch' | Should -Be $Expected
     }
 }
 

@@ -2,6 +2,11 @@ BeforeAll {
     Add-Type -AssemblyName PresentationFramework
     function Invoke-DoEvents {}
     . (Join-Path $PSScriptRoot '..\Scripts\FileIO\Import-JsonFile.ps1')
+    . (Join-Path $PSScriptRoot '..\Scripts\Helpers\Get-TweakAppRemovalSummary.ps1')
+    $script:Features = @{}
+    foreach ($feature in (Import-JsonFile -filePath (Join-Path $PSScriptRoot '..\Config\Features.json')).Features) {
+        $script:Features[$feature.FeatureId] = $feature
+    }
     . (Join-Path $PSScriptRoot '..\Scripts\FileIO\Import-LanguageFile.ps1')
     . (Join-Path $PSScriptRoot '..\Scripts\FileIO\Import-AppDetailsFromJson.ps1')
     . (Join-Path $PSScriptRoot '..\Scripts\Threading\Invoke-NonBlocking.ps1')
@@ -11,6 +16,7 @@ BeforeAll {
     . (Join-Path $PSScriptRoot '..\Scripts\Helpers\Windows-BuildHelpers.ps1')
     . (Join-Path $PSScriptRoot '..\Scripts\GUI\MainWindow-TweaksBuilder.ps1')
     . (Join-Path $PSScriptRoot '..\Scripts\GUI\Set-WindowThemeResources.ps1')
+    . (Join-Path $PSScriptRoot '..\Scripts\Defender\Windows-Defender.ps1')
     $script:LanguagesPath = Join-Path $PSScriptRoot '..\Config\Languages'
     $script:Lang = Import-LanguageFile -LanguageCode 'en-US'
     $script:LoadAppsDetailsScriptPath = Join-Path $PSScriptRoot '..\Scripts\FileIO\Import-AppDetailsFromJson.ps1'
@@ -144,10 +150,28 @@ Describe 'Get-PendingTweakActions' {
             UndoTelemetry = [PSCustomObject]@{ Type = 'feature'; FeatureId = 'DisableTelemetry' }
         }
 
-        $actions = @(Get-PendingTweakActions -Window $window -ShowAppliedTweaksMode:$false | Sort-Object Action)
+        $actions = @(Get-PendingTweakActions -Window $window | Sort-Object Action)
 
         $actions.Action | Should -Be @('Apply', 'Undo')
         $actions.Label | Should -Be @('Disable telemetry', 'Enable telemetry')
+    }
+
+    It 'keeps the box checked and queues no undo when a preset is switched on and off over an applied tweak that cannot be undone' {
+        Mock Update-TweakPresetStates { }
+        $window = New-TestWindow
+        $checkBox = New-Object System.Windows.Controls.CheckBox
+        $checkBox | Add-Member -NotePropertyMembers @{ SystemState = $true; DisableWhenApplied = $true }
+        $window.RegisterName('WidgetsCheckBox', $checkBox)
+        $script:UiControlMappings = @{ WidgetsCheckBox = [PSCustomObject]@{ Type = 'feature'; FeatureId = 'DisableWidgets'; CategoryId = 'Taskbar' } }
+        Reset-TweaksToSystemState -Window $window -LoadSystemState $true
+        $checkBox.IsEnabled | Should -BeFalse
+
+        $preset = Get-CategoryTweakPresetMap -Window $window -CategoryId 'Taskbar'
+        Invoke-ApplyTweakPresetMap -PresetMap $preset -Check $true
+        Invoke-ApplyTweakPresetMap -PresetMap $preset -Check $false
+
+        $checkBox.IsChecked | Should -BeTrue
+        Get-PendingTweakActions -Window $window | Should -BeNullOrEmpty
     }
 
     It 'builds a category preset map for visible mapped controls' {
@@ -155,12 +179,31 @@ Describe 'Get-PendingTweakActions' {
         $checkBox = New-Object System.Windows.Controls.CheckBox
         $checkBox.Visibility = 'Visible'
         $window.RegisterName('DisableTelemetryCheckBox', $checkBox)
-        $script:UiControlMappings = @{ DisableTelemetryCheckBox = [PSCustomObject]@{ CategoryId = 'PrivacySuggestedContent'; Type = 'feature'; FeatureId = 'DisableTelemetry' } }
+        $script:UiControlMappings = @{ DisableTelemetryCheckBox = [PSCustomObject]@{ CategoryId = 'PrivacyAds'; Type = 'feature'; FeatureId = 'DisableTelemetry' } }
 
-        $map = Get-CategoryTweakPresetMap -Window $window -CategoryId 'PrivacySuggestedContent'
+        $map = Get-CategoryTweakPresetMap -Window $window -CategoryId 'PrivacyAds'
 
         $map['DisableTelemetryCheckBox'].ControlType | Should -Be 'CheckBox'
         $map['DisableTelemetryCheckBox'].DesiredValue | Should -BeTrue
+    }
+
+    It 'includes controls from other categories that list the preset in PresetCategoryIds' {
+        $window = New-TestWindow
+        foreach ($name in @('EdgeAICombo', 'BraveCombo')) {
+            $checkBox = New-Object System.Windows.Controls.CheckBox
+            $checkBox.Visibility = 'Visible'
+            $window.RegisterName($name, $checkBox)
+        }
+        $script:UiControlMappings = @{
+            EdgeAICombo = [PSCustomObject]@{ CategoryId = 'Browsers'; PresetCategoryIds = @('AI'); Type = 'feature'; FeatureId = 'DisableEdgeAI' }
+            BraveCombo = [PSCustomObject]@{ CategoryId = 'Browsers'; PresetCategoryIds = @(); Type = 'feature'; FeatureId = 'DisableBraveBloat' }
+        }
+
+        $aiMap = Get-CategoryTweakPresetMap -Window $window -CategoryId 'AI'
+        $browserMap = Get-CategoryTweakPresetMap -Window $window -CategoryId 'Browsers'
+
+        @($aiMap.Keys) | Should -Be @('EdgeAICombo')
+        @($browserMap.Keys | Sort-Object) | Should -Be @('BraveCombo', 'EdgeAICombo')
     }
 
     It 'updates navigation visibility and progress indicators for an interior tab' {
@@ -180,11 +223,49 @@ Describe 'Get-PendingTweakActions' {
     }
 }
 
+Describe 'New-Overview' {
+    It 'lists all-user removals once for pending tweaks and excludes undo actions' {
+        Mock Get-PendingTweakActions {
+            [PSCustomObject]@{ Action = 'Apply'; FeatureId = 'DisableWidgets'; Label = 'Disable widgets' }
+            [PSCustomObject]@{ Action = 'Undo'; FeatureId = 'DisableCopilot'; Label = 'Enable Copilot' }
+        }
+        $panel = New-Object System.Windows.Controls.StackPanel
+        $lines = @(New-Overview -Window (New-TestWindow) -AppsPanel $panel)
+        $lines.Count | Should -Be 3
+        $lines[-1] | Should -Match 'for all users: .*Windows Widgets'
+        $lines[-1] | Should -Not -Match 'Copilot'
+    }
+
+    It 'counts each selected app once, without apps that a tweak removes for all users (WhatIf: <WhatIf>)' -ForEach @(@{ WhatIf = $false }, @{ WhatIf = $true }) {
+        Mock Get-PendingTweakActions { [PSCustomObject]@{ Action = $Action; FeatureId = 'DisableCopilot'; Label = 'Copilot tweak' } }
+        $panel = New-Object System.Windows.Controls.StackPanel
+        foreach ($ids in @('XP9CXNGPPJ97XX', 'Microsoft.Copilot'), @('Microsoft.Edge', 'XPFFTQ037JWMHS')) {
+            $checkbox = New-Object System.Windows.Controls.CheckBox
+            $checkbox.IsChecked = $true
+            Add-Member -InputObject $checkbox -MemberType NoteProperty -Name AppIds -Value $ids
+            [void]$panel.Children.Add($checkbox)
+        }
+
+        # Set after the mocks, because Mock does nothing with -WhatIf
+        $WhatIfPreference = $WhatIf
+        $Action = 'Apply'
+        @(New-Overview -Window (New-TestWindow) -AppsPanel $panel)[0] | Should -Be 'Remove 1 application'
+        $Action = 'Undo'
+        @(New-Overview -Window (New-TestWindow) -AppsPanel $panel)[0] | Should -Be 'Remove 2 applications'
+
+        $panel.Children.RemoveAt(1)
+        $Action = 'Apply'
+        $lines = @(New-Overview -Window (New-TestWindow) -AppsPanel $panel)
+        $lines[0] | Should -Be 'Copilot tweak'
+        $lines[-1] | Should -BeLike '*for all users: Microsoft Copilot'
+    }
+}
+
 Describe 'Update-AppRemovalScopeDescription' {
     It 'matches on the ComboBoxItem Name rather than its (translatable) Content for <Name>' -ForEach @(
         @{ Name = 'AppRemovalScopeAllUsers'; ExpectedText = 'Apps will be removed for all users and from the Windows image to prevent reinstallation for new users.' }
-        @{ Name = 'AppRemovalScopeCurrentUser'; ExpectedText = 'Apps will only be removed for the current user.' }
-        @{ Name = 'AppRemovalScopeTargetUser'; ExpectedText = 'Apps will only be removed for the specified target user.' }
+        @{ Name = 'AppRemovalScopeCurrentUser'; ExpectedText = 'Apps selected on the App Removal tab will be removed only for the current user.' }
+        @{ Name = 'AppRemovalScopeTargetUser'; ExpectedText = 'Apps selected on the App Removal tab will be removed only for the specified user.' }
     ) {
         $combo = New-Object System.Windows.Controls.ComboBox
         $item = New-Object System.Windows.Controls.ComboBoxItem
@@ -228,6 +309,30 @@ Describe 'Update-MainWindowAppSelectionStatus' {
         Update-MainWindowAppSelectionStatus -Window $window -AppsPanel $panel
         $status.Text | Should -Be '0 apps selected for removal'
         $section.Visibility | Should -Be 'Collapsed'
+    }
+}
+
+Describe 'Initialize-MainWindowApps' {
+    It 'forgets a Default Mode click when the app list fails to load' {
+        Mock Update-MainWindowAppSelectionStatus {}
+        Mock Update-NavigationButtons {}
+        Mock Write-Warning {}
+        # The click comes in while the list is loading
+        Mock Add-AppsToMainWindow { $script:PendingDefaultMode = $true; throw 'Simulated load failure' }
+        $window = New-TestWindow
+        $window.RegisterName('DeploymentApplyBtn', (New-Object System.Windows.Controls.Button))
+        $appsPanel = New-Object System.Windows.Controls.StackPanel
+        $onlyInstalledAppsBox = New-Object System.Windows.Controls.CheckBox
+        $loadingAppsIndicator = New-Object System.Windows.Controls.Border
+        $script:IsLoadingApps = $false
+
+        Initialize-MainWindowApps -Window $window -AppsPanel $appsPanel -OnlyInstalledAppsBox $onlyInstalledAppsBox -LoadingAppsIndicator $loadingAppsIndicator
+        # Runs the load, which is queued on the dispatcher
+        $window.Dispatcher.Invoke([System.Windows.Threading.DispatcherPriority]::Background, [action] {})
+
+        Should -Invoke Add-AppsToMainWindow -Times 1 -Exactly
+        $script:IsLoadingApps | Should -BeFalse
+        $script:PendingDefaultMode | Should -BeFalse
     }
 }
 

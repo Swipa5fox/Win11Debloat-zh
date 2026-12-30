@@ -11,6 +11,7 @@ Describe 'CLI language routing' {
     BeforeAll {
         function Show-CliMenuOptions { '0' }
         function Show-MainWindow {}
+        function Show-ConsoleWindow {}
         $tokens = $null
         $parseErrors = $null
         $ast = [System.Management.Automation.Language.Parser]::ParseFile(
@@ -26,17 +27,18 @@ Describe 'CLI language routing' {
             $_ -is [System.Management.Automation.Language.IfStatementAst] -and
             $_.Extent.Text -match '\$null = Show-MainWindow'
         }
-        $script:LanguageRouting = [scriptblock]::Create($routing.Extent.Text)
+        $script:LanguageRouting = [scriptblock]::Create($routing.Extent.Text.Replace('[System.Console]::ReadKey()', '$null'))
     }
 
     BeforeEach {
         $script:UiPreferencesFilePath = "$TestDrive/preferences.json"
         Save-UiPreferences -Preferences @{ Theme = 'Dark'; Language = 'nl-NL' }
         $script:Params = @{ CLI = $true }
-        $controlParamsCount = 1
+        $usePreset = $false
+        $selectChanges = $true
         $launchInCLI = $true
         $CLI = $true
-        $Silent = $true
+        $Silent = $false
         $Language = 'pt-BR'
         $RunDefaults = $false
         $RunDefaultsLite = $false
@@ -118,6 +120,36 @@ Describe 'UI preference initialization' {
     }
 }
 
+Describe 'Saving the settings dialog' {
+    BeforeAll {
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile("$script:RepoRoot/Scripts/GUI/Show-SettingsDialog.ps1", [ref]$null, [ref]$null)
+        $script:SavePreferences = $ast.Find({
+            param($node)
+            $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and $node.Left.Extent.Text -eq '$savePreferences'
+        }, $true).Right.Expression.ScriptBlock.GetScriptBlock()
+    }
+
+    It 'saves <Saved> when the session uses -Language pt-BR and the dialog has <Selected>' -ForEach @(
+        @{ Selected = 'pt-BR'; Saved = 'nl-NL' }
+        @{ Selected = 'fr-FR'; Saved = 'fr-FR' }
+    ) {
+        $script:UiPreferencesFilePath = "$TestDrive/preferences.json"
+        Save-UiPreferences -Preferences @{ Theme = 'Light'; Language = 'nl-NL' }
+        Initialize-UiPreferences -Language 'pt-BR'
+        $dialog = [PSCustomObject]@{ Tag = $false } | Add-Member -MemberType ScriptMethod -Name Close -Value {} -PassThru
+        $languageCombo = [PSCustomObject]@{ SelectedItem = [PSCustomObject]@{ Tag = $Selected } }
+        $pendingTheme = [ref]'Dark'
+
+        & $script:SavePreferences
+
+        $dialog.Tag | Should -BeTrue
+        (Get-UiPreferences).Theme | Should -Be 'Dark'
+        (Get-UiPreferences).Language | Should -Be $Saved
+        $script:UiPreferences.Language | Should -Be $Selected
+        $script:Lang.LanguageCode | Should -Be $Selected
+    }
+}
+
 Describe 'UI preference persistence and theme resolution' {
     It 'defaults to system settings when no preferences exist' {
         $result = Get-UiPreferences -Path "$TestDrive/missing.json"
@@ -129,6 +161,17 @@ Describe 'UI preference persistence and theme resolution' {
         $result = Get-UiPreferences -Path "$TestDrive/preferences.json"
         $result.Theme | Should -Be 'Dark'
         $result.Language | Should -Be 'pt-BR'
+    }
+    It 'keeps a saved language with an I when Windows uses Turkish regional settings' {
+        Save-UiPreferences -Preferences @{Theme='Dark'; Language='it-IT'} -Path "$TestDrive/turkish.json"
+
+        # PowerShell caches the compiled pattern for the first culture that uses it, so this needs a new process.
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command {
+            param($preferencesScript, $preferencesFile)
+            [Threading.Thread]::CurrentThread.CurrentCulture = 'tr-TR'
+            . $preferencesScript
+            (Get-UiPreferences -Path $preferencesFile).Language
+        } -Args "$script:RepoRoot/Scripts/GUI/Ui-Preferences.ps1", "$TestDrive/turkish.json" | Should -Be 'it-IT'
     }
     It 'ignores unsupported preferences' {
         '{"Theme":"Unknown","Language":"../other"}' | Set-Content "$TestDrive/invalid.json"

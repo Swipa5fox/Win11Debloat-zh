@@ -22,14 +22,21 @@
     },
     "DisableTelemetry": {
       "Label": "Désactiver la télémétrie, le suivi et les publicités ciblées",
-      "ToolTip": "Ce paramètre désactive la télémétrie, la collecte de données de diagnostic, l'historique des activités, le suivi des lancements d'applications, les publicités ciblées et bien d'autres éléments. Il limite les données envoyées à Microsoft concernant votre appareil et son utilisation. Si vous êtes membre du programme Windows Insider, les mises à jour peuvent être bloquées jusqu'à la réactivation de la collecte facultative de données de diagnostic.",
+      "ToolTip": "Ce paramètre désactive la télémétrie, la collecte de données de diagnostic, le rapport d'erreurs Windows, l'historique des activités, le suivi des lancements d'applications, les publicités ciblées et bien d'autres éléments. Il limite les données envoyées à Microsoft concernant votre appareil et son utilisation. Si vous êtes membre du programme Windows Insider, les mises à jour peuvent être bloquées jusqu'à la réactivation de la collecte facultative de données de diagnostic. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de la télémétrie et de la collecte de données de diagnostic",
       "UndoLabel": "Activer la télémétrie, le suivi et les publicités ciblées",
       "ApplyUndoText": "Activation de la télémétrie et de la collecte de données de diagnostic"
     },
+    "DisableDefenderSampleSubmission": {
+      "Label": "Désactiver l'envoi automatique de fichiers suspects par Defender",
+      "ToolTip": "Cela désactive l'option « Envoi automatique d'un échantillon » dans Sécurité Windows et empêche Microsoft Defender d'envoyer automatiquement des fichiers suspects à Microsoft pour analyse. Attention : cela réduit la protection offerte par Defender, car le « Blocage dès la première détection » (Block at First Sight), qui bloque les nouveaux programmes malveillants en quelques secondes, est également désactivé. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
+      "ApplyText": "Désactivation de l'envoi automatique de fichiers suspects par Defender (désactive également le « Blocage dès la première détection »)",
+      "UndoLabel": "Activer l'envoi automatique de fichiers suspects par Defender",
+      "ApplyUndoText": "Rétablissement de l'envoi automatique de fichiers suspects par Defender"
+    },
     "DisableSuggestions": {
       "Label": "Désactiver les conseils, astuces et contenus suggérés dans Windows",
-      "ToolTip": "Ce paramètre supprime de nombreuses distractions gênantes dans Windows, notamment les notifications, les rappels, les publicités et autres interruptions. Il empêche également l'installation automatique des applications suggérées.",
+      "ToolTip": "Ce paramètre supprime de nombreuses distractions gênantes dans Windows, notamment les notifications, les rappels, les publicités et autres interruptions. Il empêche également l'installation automatique des applications suggérées. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation des conseils, astuces, suggestions et publicités dans Windows",
       "UndoLabel": "Activer les conseils, astuces et contenus suggérés dans Windows",
       "ApplyUndoText": "Activation des conseils, astuces, suggestions et publicités dans Windows"
@@ -43,14 +50,14 @@
     },
     "DisableLocationServices": {
       "Label": "Désactiver les services de localisation Windows et l'accès des applications à la localisation",
-      "ToolTip": "Cela désactive les services de localisation Windows et empêche les applications d'accéder à votre position. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive les services de localisation Windows et empêche les applications d'accéder à votre position. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation des services de localisation Windows et de l'accès des applications à la localisation",
       "UndoLabel": "Activer les services de localisation Windows et l'accès des applications à la localisation",
       "ApplyUndoText": "Activation des services de localisation Windows et de l'accès des applications à la localisation"
     },
     "DisableFindMyDevice": {
       "Label": "Désactiver le suivi de localisation « Localiser mon appareil »",
-      "ToolTip": "Cela désactive la fonctionnalité « Localiser mon appareil », qui envoie régulièrement la position de votre appareil à Microsoft. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive la fonctionnalité « Localiser mon appareil », qui envoie régulièrement la position de votre appareil à Microsoft. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation du suivi de localisation « Localiser mon appareil »",
       "UndoLabel": "Activer le suivi de localisation « Localiser mon appareil »",
       "ApplyUndoText": "Activation du suivi de localisation « Localiser mon appareil »"
@@ -69,7 +76,7 @@
     },
     "DisableDesktopSpotlight": {
       "Label": "Désactiver l'arrière-plan du bureau Windows à la une",
-      "ToolTip": "Désactive Windows à la une pour l'arrière-plan du bureau, qui affiche des images en rotation et peut présenter des conseils et des anecdotes. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Désactive Windows à la une pour l'arrière-plan du bureau, qui affiche des images en rotation et peut présenter des conseils et des anecdotes. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de l'arrière-plan du bureau Windows à la une",
       "UndoLabel": "Activer l'arrière-plan du bureau Windows à la une",
       "ApplyUndoText": "Restauration de l'arrière-plan du bureau Windows à la une et de son raccourci"
@@ -82,22 +89,36 @@
       "ApplyUndoText": "Affichage du raccourci de bureau « En savoir plus sur cette image » lié à Windows à la une"
     },
     "DisableEdgeAds": {
-      "Label": "Désactiver les publicités, suggestions et le fil d'actualités dans Edge",
-      "ToolTip": "Cela désactive diverses distractions de Microsoft Edge, telles que les publicités, les suggestions et le fil d'actualités MSN. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "Label": "Désactiver les publicités, suggestions et le fil d'actualités dans Microsoft Edge",
+      "ToolTip": "Cela désactive diverses distractions de Microsoft Edge, telles que les publicités, les suggestions et le fil d'actualités MSN. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation des publicités, des suggestions et du fil d'actualités MSN dans Microsoft Edge",
-      "UndoLabel": "Activer les publicités, suggestions et le fil d'actualités dans Edge",
+      "UndoLabel": "Activer les publicités, suggestions et le fil d'actualités dans Microsoft Edge",
       "ApplyUndoText": "Activation des publicités, des suggestions et du fil d'actualités MSN dans Microsoft Edge"
+    },
+    "DisableBackgroundApps": {
+      "Label": "Désactiver l'activité en arrière-plan des applications du Microsoft Store",
+      "ToolTip": "Empêche les applications du Microsoft Store de s'exécuter en arrière-plan. Les programmes de bureau traditionnels ne sont pas concernés. Les applications comme Mobile connecté et les applications de messagerie peuvent cesser de se synchroniser ou d'afficher des notifications. Les paramètres d'arrière-plan de chaque application peuvent être indisponibles tant que cette option est activée.",
+      "ApplyText": "Désactivation de l'activité en arrière-plan des applications du Microsoft Store",
+      "UndoLabel": "Activer l'activité en arrière-plan des applications du Microsoft Store",
+      "ApplyUndoText": "Activation de l'activité en arrière-plan des applications du Microsoft Store"
     },
     "DisableCopilot": {
       "Label": "Désactiver Microsoft Copilot",
-      "ToolTip": "Cela désactive et désinstalle Microsoft Copilot, l'assistant IA intégré à Windows.",
+      "ToolTip": "Cela désactive Microsoft Copilot, l'assistant IA intégré à Windows, et le désinstalle pour tous les utilisateurs. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de Microsoft Copilot",
       "UndoLabel": "Activer Microsoft Copilot",
       "ApplyUndoText": "Activation de Microsoft Copilot"
     },
+    "DisableOfficeCopilot": {
+      "Label": "Désactiver Copilot dans Word, Excel, PowerPoint et OneNote",
+      "ToolTip": "Cela désactive Copilot, l'assistant IA intégré à Word, Excel, PowerPoint et OneNote. Vous pouvez réactiver Copilot dans les options de chaque application. Ce réglage ne concerne pas Outlook.",
+      "ApplyText": "Désactivation de Copilot dans Word, Excel, PowerPoint et OneNote",
+      "UndoLabel": "Activer Copilot dans Word, Excel, PowerPoint et OneNote",
+      "ApplyUndoText": "Activation de Copilot dans Word, Excel, PowerPoint et OneNote"
+    },
     "DisableRecall": {
       "Label": "Désactiver Retrouver (Recall)",
-      "ToolTip": "Cela désactive Retrouver (Recall), une fonctionnalité basée sur l'IA qui permet d'accéder rapidement aux fichiers, applications et activités récemment utilisés. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive Retrouver (Recall), une fonctionnalité basée sur l'IA qui enregistre des captures instantanées de votre écran pour vous permettre de rechercher dans votre activité passée. Les captures instantanées enregistrées sont supprimées. Cela désactive également Click to Do, qui suggère des actions pour le texte et les images à l'écran. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de Retrouver (Recall)",
       "UndoLabel": "Activer Retrouver (Recall)",
       "ApplyUndoText": "Activation de Retrouver (Recall)"
@@ -111,7 +132,7 @@
     },
     "DisableDVR": {
       "Label": "Désactiver l'enregistrement de jeux et d'écran Xbox",
-      "ToolTip": "Cela désactive les fonctionnalités d'enregistrement de jeux et d'écran Xbox incluses dans l'application Barre de jeu. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive les fonctionnalités d'enregistrement de jeux et d'écran Xbox incluses dans l'application Barre de jeu. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de l'enregistrement de jeux et d'écran Xbox",
       "UndoLabel": "Activer l'enregistrement de jeux et d'écran Xbox",
       "ApplyUndoText": "Activation de l'enregistrement de jeux et d'écran Xbox"
@@ -141,14 +162,14 @@
     },
     "DisableStartRecommended": {
       "Label": "Masquer la section Recommandé du menu Démarrer",
-      "ToolTip": "Cela masque la section Recommandé du menu Démarrer, qui affiche les applications récemment ajoutées, les fichiers récemment ouverts et des recommandations d'applications. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela masque la section Recommandé du menu Démarrer, qui affiche les applications récemment ajoutées, les fichiers récemment ouverts et des recommandations d'applications. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de la section Recommandé du menu Démarrer",
       "UndoLabel": "Afficher la section Recommandé du menu Démarrer",
       "ApplyUndoText": "Activation de la section Recommandé du menu Démarrer"
     },
     "DisableStartAllApps": {
       "Label": "Masquer la section « Toutes les applications » du menu Démarrer",
-      "ToolTip": "Cela masque la section « Toutes les applications » du menu Démarrer, qui affiche toutes les applications installées. AVERTISSEMENT : masquer cette section peut rendre plus difficile la recherche des applications installées sur votre système. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela masque la section « Toutes les applications » du menu Démarrer, qui affiche toutes les applications installées. AVERTISSEMENT : masquer cette section peut rendre plus difficile la recherche des applications installées sur votre système. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de la section « Toutes les applications » du menu Démarrer",
       "UndoLabel": "Afficher la section « Toutes les applications » du menu Démarrer",
       "ApplyUndoText": "Activation de la section « Toutes les applications » du menu Démarrer"
@@ -167,12 +188,26 @@
       "UndoLabel": "Activer l'intégration de Mobile connecté dans le menu Démarrer",
       "ApplyUndoText": "Activation de l'intégration de Mobile connecté (appareils mobiles) dans le menu Démarrer"
     },
+    "HideStartUserInformation": {
+      "Label": "Masquer votre nom et votre photo de profil dans le menu Démarrer",
+      "ToolTip": "Cela remplace votre nom et votre photo de profil dans le menu Démarrer par une icône générique. Les détails de votre compte restent affichés lorsque vous cliquez dessus.",
+      "ApplyText": "Masquage de votre nom et de votre photo de profil dans le menu Démarrer",
+      "UndoLabel": "Afficher votre nom et votre photo de profil dans le menu Démarrer",
+      "ApplyUndoText": "Affichage de votre nom et de votre photo de profil dans le menu Démarrer"
+    },
     "DisableBing": {
       "Label": "Désactiver la recherche web Bing et l'intégration de Copilot dans la recherche",
-      "ToolTip": "Cela désactive les résultats de recherche web Bing et l'intégration de Copilot dans l'expérience de recherche Windows. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive les résultats de recherche web Bing et l'intégration de Copilot dans la recherche Windows. L'application Recherche Bing est également supprimée pour tous les utilisateurs. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de la recherche web Bing et de l'intégration de Copilot dans la recherche Windows",
       "UndoLabel": "Activer la recherche web Bing et l'intégration de Copilot dans la recherche",
       "ApplyUndoText": "Activation de la recherche web Bing et de l'intégration de Copilot dans la recherche Windows"
+    },
+    "DisableCloudSearch": {
+      "Label": "Désactiver le contenu cloud dans la recherche Windows",
+      "ToolTip": "Cela empêche la recherche Windows d'effectuer des recherches dans les sources cloud liées à votre compte Microsoft ou à votre compte professionnel ou scolaire, comme OneDrive et SharePoint. La synchronisation OneDrive n'est pas modifiée. Ce paramètre s’applique à tous les utilisateurs. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
+      "ApplyText": "Désactivation du contenu cloud dans la recherche Windows",
+      "UndoLabel": "Autoriser le contenu cloud dans la recherche Windows",
+      "ApplyUndoText": "Autorisation du contenu cloud dans la recherche Windows"
     },
     "DisableStoreSearchSuggestions": {
       "Label": "Désactiver les suggestions d'applications du Microsoft Store dans la recherche",
@@ -183,42 +218,42 @@
     },
     "DisableSettings365Ads": {
       "Label": "Masquer les publicités Microsoft 365 Copilot dans la page d'accueil des Paramètres",
-      "ToolTip": "Cela désactive les publicités Microsoft 365 Copilot qui s'affichent sur la page d'accueil des Paramètres.",
+      "ToolTip": "Cela désactive les publicités Microsoft 365 Copilot qui s'affichent sur la page d'accueil des Paramètres. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation des publicités Microsoft 365 Copilot dans la page d'accueil des Paramètres",
       "UndoLabel": "Afficher les publicités Microsoft 365 Copilot dans la page d'accueil des Paramètres",
       "ApplyUndoText": "Activation des publicités Microsoft 365 Copilot dans la page d'accueil des Paramètres"
     },
     "DisableSettingsHome": {
       "Label": "Masquer la page « Accueil » des Paramètres",
-      "ToolTip": "Supprime la page « Accueil » de l'application Paramètres.",
+      "ToolTip": "Supprime la page « Accueil » de l'application Paramètres. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de la page Accueil des Paramètres",
       "UndoLabel": "Afficher la page « Accueil » des Paramètres",
       "ApplyUndoText": "Activation de la page Accueil des Paramètres"
     },
     "DisableEdgeAI": {
       "Label": "Désactiver les fonctionnalités d'IA dans Microsoft Edge",
-      "ToolTip": "Cela désactive les fonctionnalités d'IA dans Microsoft Edge, telles que la barre latérale et les fonctionnalités Copilot basées sur l'IA. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive les fonctionnalités d'IA dans Microsoft Edge, telles que la barre latérale et les fonctionnalités Copilot basées sur l'IA. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation des fonctionnalités d'IA dans Microsoft Edge",
       "UndoLabel": "Activer les fonctionnalités d'IA dans Microsoft Edge",
       "ApplyUndoText": "Activation des fonctionnalités d'IA dans Microsoft Edge"
     },
     "DisableChromeAI": {
       "Label": "Désactiver les fonctionnalités d'IA dans Google Chrome",
-      "ToolTip": "Cela désactive les outils et intégrations d'IA intégrés à Google Chrome, notamment Gemini, la recherche et les suggestions par IA, l'assistance à la rédaction, le remplissage automatique, etc. Cela supprime également les modèles d'IA locaux. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive les outils et intégrations d'IA intégrés à Google Chrome, notamment Gemini, la recherche et les suggestions par IA, l'assistance à la rédaction, le remplissage automatique, etc. Cela supprime également les modèles d'IA locaux. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation des fonctionnalités d'IA dans Google Chrome",
       "UndoLabel": "Activer les fonctionnalités d'IA dans Google Chrome",
       "ApplyUndoText": "Activation des fonctionnalités d'IA dans Google Chrome"
     },
     "DisablePaintAI": {
       "Label": "Désactiver les fonctionnalités d'IA dans Paint",
-      "ToolTip": "Cela désactive les fonctionnalités d'IA dans Paint, telles que les outils de génération et de retouche d'images basés sur l'IA. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive les fonctionnalités d'IA dans Paint, telles que les outils de génération et de retouche d'images basés sur l'IA. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation des fonctionnalités d'IA dans Paint",
       "UndoLabel": "Activer les fonctionnalités d'IA dans Paint",
       "ApplyUndoText": "Activation des fonctionnalités d'IA dans Paint"
     },
     "DisableNotepadAI": {
       "Label": "Désactiver les fonctionnalités d'IA dans le Bloc-notes",
-      "ToolTip": "Cela désactive les fonctionnalités d'IA dans le Bloc-notes, telles que les suggestions d'écriture basées sur l'IA. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive les fonctionnalités d'IA dans le Bloc-notes, telles que les suggestions d'écriture basées sur l'IA. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation des fonctionnalités d'IA dans le Bloc-notes",
       "UndoLabel": "Activer les fonctionnalités d'IA dans le Bloc-notes",
       "ApplyUndoText": "Activation des fonctionnalités d'IA dans le Bloc-notes"
@@ -250,6 +285,14 @@
       "ApplyText": "Désactivation du raccourci clavier Touches rémanentes",
       "UndoLabel": "Activer le raccourci clavier Touches rémanentes (5 appuis sur Maj)",
       "ApplyUndoText": "Activation du raccourci clavier Touches rémanentes"
+    },
+    "EnableNumLock": {
+      "Label": "Activer le verrouillage numérique au démarrage",
+      "ApplyText": "Activation du verrouillage numérique au démarrage"
+    },
+    "DisableNumLock": {
+      "Label": "Désactiver le verrouillage numérique au démarrage",
+      "ApplyText": "Désactivation du verrouillage numérique au démarrage"
     },
     "DisableWindowSnapping": {
       "Label": "Désactiver l'ancrage des fenêtres",
@@ -326,12 +369,12 @@
     },
     "DisableWidgets": {
       "Label": "Désactiver les widgets sur la barre des tâches et l'écran de verrouillage",
-      "ToolTip": "Cela désactive les fonctionnalités de widgets dans Windows, notamment le bouton Widgets de la barre des tâches et les widgets qui peuvent s'afficher sur l'écran de verrouillage.",
+      "ToolTip": "Cela désactive les widgets sur la barre des tâches et l'écran de verrouillage en désinstallant les applications de widgets pour tous les utilisateurs.",
       "ApplyText": "Désactivation des widgets sur la barre des tâches et l'écran de verrouillage"
     },
     "HideChat": {
       "Label": "Masquer l'icône Conversation (Conférence maintenant) dans la barre des tâches",
-      "ToolTip": "Cela désactive l'icône Conversation (Conférence maintenant) de la barre des tâches.",
+      "ToolTip": "Cela désactive l'icône Conversation (Conférence maintenant) de la barre des tâches. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Masquage de l'icône Conversation de la barre des tâches",
       "UndoLabel": "Afficher l'icône Conversation (Conférence maintenant) dans la barre des tâches",
       "ApplyUndoText": "Affichage de l'icône Conversation dans la barre des tâches"
@@ -342,6 +385,13 @@
       "ApplyText": "Désactivation du nettoyage automatique du disque (Assistant Stockage)",
       "UndoLabel": "Activer le nettoyage automatique du disque (Assistant Stockage)",
       "ApplyUndoText": "Activation du nettoyage automatique du disque (Assistant Stockage)"
+    },
+    "DisableEdgeStartup": {
+      "Label": "Empêcher Microsoft Edge de démarrer en arrière-plan avec Windows",
+      "ToolTip": "Désactive l'accélération du démarrage et le mode en arrière-plan pour tous les utilisateurs. Edge ne se précharge plus à la connexion et les applications et extensions s’arrêtent à sa fermeture. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
+      "ApplyText": "Désactivation de l'accélération du démarrage et du mode en arrière-plan de Microsoft Edge",
+      "UndoLabel": "Autoriser Microsoft Edge à démarrer en arrière-plan avec Windows",
+      "ApplyUndoText": "Suppression des stratégies d'accélération du démarrage et de mode en arrière-plan de Microsoft Edge"
     },
     "DisableStartupDelay": {
       "Label": "Désactiver le lancement différé des applications au démarrage",
@@ -359,14 +409,14 @@
     },
     "DisableBitlockerAutoEncryption": {
       "Label": "Désactiver le chiffrement automatique de l'appareil BitLocker",
-      "ToolTip": "Pour les appareils compatibles, Windows 11 active automatiquement le chiffrement de l'appareil BitLocker. Le désactiver empêche le chiffrement automatique de l'appareil, mais vous pouvez toujours activer manuellement le chiffrement BitLocker si vous le souhaitez. Les lecteurs déjà chiffrés avec BitLocker restent chiffrés lorsque ce paramètre est appliqué.",
+      "ToolTip": "Pour les appareils compatibles, Windows 11 active automatiquement le chiffrement de l'appareil BitLocker. Ce paramètre désactive le chiffrement automatique de l'appareil, mais vous pouvez toujours activer manuellement le chiffrement BitLocker si vous le souhaitez. Les lecteurs déjà chiffrés avec BitLocker restent chiffrés lorsque ce paramètre est appliqué.",
       "ApplyText": "Désactivation du chiffrement automatique de l'appareil BitLocker",
       "UndoLabel": "Activer le chiffrement automatique de l'appareil BitLocker",
       "ApplyUndoText": "Activation du chiffrement automatique de l'appareil BitLocker"
     },
     "DisableModernStandbyNetworking": {
       "Label": "Désactiver la connectivité réseau en mode Modern Standby",
-      "ToolTip": "Par défaut, les appareils compatibles Modern Standby maintiennent la connectivité réseau en mode veille. La désactiver peut aider à économiser la batterie.",
+      "ToolTip": "Par défaut, les appareils compatibles Modern Standby maintiennent la connectivité réseau en mode veille. La désactiver peut aider à économiser la batterie. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de la connectivité réseau pendant le mode Modern Standby",
       "UndoLabel": "Activer la connectivité réseau en mode Modern Standby",
       "ApplyUndoText": "Activation de la connectivité réseau pendant le mode Modern Standby"
@@ -379,11 +429,11 @@
       "ApplyUndoText": "Désactivation de l'option « Fin de tâche » dans le menu contextuel de la barre des tâches"
     },
     "EnableLastActiveClick": {
-      "Label": "Activer le comportement « Dernier clic actif » pour les applications de la barre des tâches",
+      "Label": "Ouvrir la dernière fenêtre active en cliquant sur une application de la barre des tâches",
       "ToolTip": "Lorsqu'elle est activée, un clic sur une application dans la barre des tâches bascule vers la dernière fenêtre active de cette application, au lieu de simplement afficher l'aperçu des miniatures.",
-      "ApplyText": "Activation du comportement « Dernier clic actif » dans la zone des applications de la barre des tâches",
-      "UndoLabel": "Désactiver le comportement « Dernier clic actif » pour les applications de la barre des tâches",
-      "ApplyUndoText": "Désactivation du comportement « Dernier clic actif » dans la zone des applications de la barre des tâches"
+      "ApplyText": "Activation de l'ouverture de la dernière fenêtre active au clic sur une application de la barre des tâches",
+      "UndoLabel": "Afficher l'aperçu des miniatures en cliquant sur une application de la barre des tâches",
+      "ApplyUndoText": "Activation de l'aperçu des miniatures au clic sur une application de la barre des tâches"
     },
     "CombineTaskbarAlways": {
       "Label": "Toujours regrouper les boutons de la barre des tâches et masquer les libellés pour l'écran principal",
@@ -492,7 +542,7 @@
     },
     "DisableTransparency": {
       "Label": "Désactiver les effets de transparence",
-      "ToolTip": "Cela désactive les effets de transparence dans Windows et ses interfaces, ce qui peut améliorer les performances sur du matériel plus ancien.",
+      "ToolTip": "Cela désactive les effets de transparence dans Windows, ce qui peut améliorer les performances sur du matériel plus ancien.",
       "ApplyText": "Désactivation des effets de transparence",
       "UndoLabel": "Activer les effets de transparence",
       "ApplyUndoText": "Activation des effets de transparence"
@@ -513,14 +563,14 @@
     },
     "PreventUpdateAutoReboot": {
       "Label": "Empêcher les redémarrages automatiques après les mises à jour lorsque vous êtes connecté",
-      "ToolTip": "Cela empêche votre PC de redémarrer automatiquement après les mises à jour lorsqu'un utilisateur est connecté.",
+      "ToolTip": "Empêche Windows de redémarrer automatiquement après les mises à jour tant qu’un utilisateur est connecté. Windows est également configuré pour télécharger automatiquement les mises à jour et les installer selon un calendrier. Windows peut toutefois redémarrer automatiquement si la date limite d’une mise à jour est atteinte. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Blocage des redémarrages automatiques après les mises à jour lorsque vous êtes connecté",
       "UndoLabel": "Autoriser les redémarrages automatiques après les mises à jour lorsque vous êtes connecté",
       "ApplyUndoText": "Autorisation des redémarrages automatiques après les mises à jour lorsque vous êtes connecté"
     },
     "DisableDriverUpdates": {
       "Label": "Désactiver les mises à jour de pilotes via Windows Update",
-      "ToolTip": "Empêche Windows de télécharger et d'installer automatiquement les mises à jour de pilotes via les mises à jour qualité habituelles de Windows. Windows peut toujours installer automatiquement les pilotes des nouveaux appareils. Les pilotes inclus dans les mises à jour de sécurité, critiques ou de fonctionnalités peuvent toujours être installés.",
+      "ToolTip": "Empêche Windows de télécharger et d'installer automatiquement les mises à jour de pilotes via les mises à jour qualité habituelles de Windows. Windows peut toujours installer automatiquement les pilotes des nouveaux appareils. Les pilotes inclus dans les mises à jour de sécurité, critiques ou de fonctionnalités peuvent toujours être installés. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation des mises à jour de pilotes via Windows Update",
       "UndoLabel": "Activer les mises à jour de pilotes via Windows Update",
       "ApplyUndoText": "Activation des mises à jour de pilotes via Windows Update"
@@ -534,7 +584,7 @@
     },
     "DisableDeviceAutoAppDownload": {
       "Label": "Empêcher l'installation automatique des applications d'appareils et de fabricants",
-      "ToolTip": "Empêche Windows d'installer silencieusement des applications associées lorsque vous connectez certains appareils, comme des écrans ou des souris, et empêche les fabricants de PC d'installer automatiquement leurs propres logiciels, comme Armoury Crate ou Lenovo Vantage. Vos appareils continueront de fonctionner normalement et les applications déjà installées ne sont pas supprimées. Certains appareils plus anciens peuvent nécessiter une installation manuelle de leur logiciel, et les logiciels antivol intégrés à certains ordinateurs portables ne fonctionneront plus.",
+      "ToolTip": "Empêche Windows d'installer silencieusement des applications associées lorsque vous connectez certains appareils, comme des écrans ou des souris, et empêche les fabricants de PC d'installer automatiquement leurs propres logiciels, comme Armoury Crate ou Lenovo Vantage. Vos appareils continueront de fonctionner normalement et les applications déjà installées ne sont pas supprimées. Certains appareils plus anciens peuvent nécessiter une installation manuelle de leur logiciel, et les logiciels antivol intégrés à certains ordinateurs portables ne fonctionneront plus. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Blocage de l'installation automatique des applications d'appareils et de fabricants",
       "UndoLabel": "Autoriser l'installation automatique des applications d'appareils et de fabricants",
       "ApplyUndoText": "Autorisation de l'installation automatique des applications d'appareils et de fabricants"
@@ -592,12 +642,26 @@
       "UndoLabel": "Afficher l'option « Partager » dans le menu contextuel",
       "ApplyUndoText": "Affichage de l'option « Partager » dans le menu contextuel"
     },
+    "DisableExplorerPreloading": {
+      "Label": "Désactiver le préchargement de l’Explorateur de fichiers",
+      "ToolTip": "Windows précharge l’Explorateur de fichiers pour accélérer son ouverture. Cela occupe de la mémoire même si toutes ses fenêtres sont fermées. Désactiver le préchargement peut réduire la consommation de mémoire, mais aussi ralentir l’ouverture.",
+      "ApplyText": "Désactivation du préchargement de l’Explorateur de fichiers",
+      "UndoLabel": "Activer le préchargement de l’Explorateur de fichiers",
+      "ApplyUndoText": "Activation du préchargement de l’Explorateur de fichiers"
+    },
     "DisableBraveBloat": {
       "Label": "Désactiver les fonctionnalités superflues du navigateur Brave (IA, crypto, etc.)",
-      "ToolTip": "Cela désactive les fonctionnalités d'IA intégrées de Brave, le portefeuille crypto, Actualités, Récompenses, Talk et le VPN. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Cela désactive les fonctionnalités d'IA intégrées de Brave, le portefeuille crypto, Actualités, Récompenses, Talk et le VPN. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "ApplyText": "Désactivation de l'IA, de la crypto, d'Actualités, des Récompenses, de Talk et du VPN de Brave",
       "UndoLabel": "Activer les fonctionnalités du navigateur Brave (IA, crypto, etc.)",
       "ApplyUndoText": "Activation de l'IA, de la crypto, d'Actualités, des Récompenses, de Talk et du VPN de Brave"
+    },
+    "DisableLockScreen": {
+      "Label": "Désactiver l'écran de verrouillage",
+      "ToolTip": "Ignore l'écran de verrouillage et passe directement à l'écran de connexion au démarrage, à la sortie de veille ou au verrouillage du PC. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
+      "ApplyText": "Désactivation de l'écran de verrouillage",
+      "UndoLabel": "Activer l'écran de verrouillage",
+      "ApplyUndoText": "Activation de l'écran de verrouillage"
     },
     "EnableWindowsSandbox": {
       "Label": "Activer Windows Sandbox",
@@ -608,7 +672,7 @@
     },
     "EnableWindowsSubsystemForLinux": {
       "Label": "Activer le sous-système Windows pour Linux",
-      "ToolTip": "Le sous-système Windows pour Linux vous permet d'exécuter un environnement Linux directement sur Windows, sans machine virtuelle.",
+      "ToolTip": "Le sous-système Windows pour Linux vous permet d'exécuter un environnement Linux directement sur Windows, sans machine virtuelle distincte. Cela active également la Plateforme de machine virtuelle, qui est de nouveau désactivée en cas d'annulation.",
       "ApplyText": "Activation du sous-système Windows pour Linux",
       "UndoLabel": "Désactiver le sous-système Windows pour Linux",
       "ApplyUndoText": "Désactivation du sous-système Windows pour Linux"
@@ -660,9 +724,17 @@
     }
   },
   "UiGroups": {
+    "NumLock": {
+      "Label": "Verrouillage numérique au démarrage",
+      "ToolTip": "Configure le verrouillage numérique pour le profil sélectionné et l’écran de connexion de tous les utilisateurs. Les autres touches de verrouillage ne sont pas modifiées.",
+      "Values": {
+        "EnableNumLock": "Activé",
+        "DisableNumLock": "Désactivé"
+      }
+    },
     "DesktopSpotlight": {
       "Label": "Windows à la une sur le bureau",
-      "ToolTip": "Ce paramètre contrôle l'option d'arrière-plan du bureau Windows à la une. Conservez le papier peint en rotation avec ou sans le raccourci « En savoir plus sur cette image », ou désactivez complètement Windows à la une.",
+      "ToolTip": "Ce paramètre contrôle l'option d'arrière-plan du bureau Windows à la une. Conservez le papier peint en rotation avec ou sans le raccourci « En savoir plus sur cette image », ou désactivez complètement Windows à la une. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "Values": {
         "EnableDesktopSpotlight": "Afficher le raccourci « En savoir plus sur cette image » (par défaut)",
         "HideDesktopSpotlightIcon": "Masquer le raccourci « En savoir plus sur cette image »",
@@ -708,7 +780,7 @@
     },
     "ClearStart": {
       "Label": "Supprimer les applications épinglées du menu Démarrer",
-      "ToolTip": "Ce paramètre vous permet de supprimer rapidement toutes les applications épinglées du menu Démarrer.",
+      "ToolTip": "Ce paramètre vous permet de désépingler rapidement toutes les applications épinglées du menu Démarrer.",
       "Values": {
         "ClearStart": "Supprimer pour l'utilisateur sélectionné",
         "ClearStartAllUsers": "Supprimer pour tous les utilisateurs"
@@ -746,7 +818,7 @@
     },
     "StartAllAppsView": {
       "Label": "Vue « Toutes les applications » du menu Démarrer",
-      "ToolTip": "Ce paramètre vous permet de modifier la disposition de la section « Toutes les applications » du menu Démarrer, ou de la masquer entièrement. Masquer cette section peut rendre plus difficile la recherche des applications installées sur votre système. Cette fonctionnalité utilise des stratégies qui verrouillent certains paramètres.",
+      "ToolTip": "Ce paramètre vous permet de modifier la disposition de la section « Toutes les applications » du menu Démarrer, ou de la masquer entièrement. Masquer cette section peut rendre plus difficile la recherche des applications installées sur votre système. Cette fonctionnalité utilise des stratégies, certains paramètres peuvent donc apparaître grisés ou afficher « Géré par votre organisation ».",
       "Values": {
         "DisableStartAllApps": "Masquer",
         "StartAllAppsCategory": "Par catégorie (par défaut)",

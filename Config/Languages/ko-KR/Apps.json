@@ -97,7 +97,7 @@
   },
   "Microsoft.Office.OneNote": {
     "FriendlyName": "OneNote for Windows 10",
-    "Description": "UWP(유니버설 Windows 플랫폼) 버전의 디지털 노트 필기 앱입니다."
+    "Description": "지원이 중단된 UWP(유니버설 Windows 플랫폼) 버전의 디지털 노트 필기 앱입니다."
   },
   "Microsoft.Office.Sway": {
     "FriendlyName": "Sway",
@@ -174,6 +174,10 @@
   "ActiproSoftwareLLC": {
     "FriendlyName": "Actipro 앱 (Code Writer)",
     "Description": "텍스트 및 코드 편집기 Code Writer를 포함한 Actipro 앱"
+  },
+  "AdobeSystemsIncorporated.AdobeCreativeCloudExpress": {
+    "FriendlyName": "Adobe Express",
+    "Description": "소셜 미디어 게시물, 전단지 및 동영상을 만드는 Adobe의 디자인 앱"
   },
   "AdobeSystemsIncorporated.AdobePhotoshopExpress": {
     "FriendlyName": "Adobe Express Photos",
@@ -323,6 +327,10 @@
     "FriendlyName": "TuneIn Radio",
     "Description": "실시간 라디오, 스포츠, 뉴스 및 팟캐스트 스트리밍"
   },
+  "5319275A.WhatsAppDesktop": {
+    "FriendlyName": "WhatsApp",
+    "Description": "음성 및 영상 통화를 지원하는 Meta의 메시지 앱"
+  },
   "WinZipUniversal": {
     "FriendlyName": "WinZip Universal",
     "Description": "UWP 버전의 파일 압축 및 압축 풀기 유틸리티입니다."
@@ -380,7 +388,7 @@
     "Description": "스크린샷을 캡처하고 주석을 추가하며 저장 및 공유할 수 있습니다."
   },
   "Microsoft.StartExperiencesApp": {
-    "FriendlyName": "Start Experiences 앱",
+    "FriendlyName": "Start Experiences App",
     "Description": "Windows 위젯의 내 피드 기능을 제공하는 앱입니다."
   },
   "Microsoft.SurfaceHub": {

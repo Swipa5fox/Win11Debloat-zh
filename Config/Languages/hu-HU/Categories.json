@@ -1,0 +1,47 @@
+{
+  "PrivacyAds": {
+    "Label": "Adatvédelem és hirdetések"
+  },
+  "System": {
+    "Label": "Rendszer"
+  },
+  "StartMenu": {
+    "Label": "Start menü"
+  },
+  "Search": {
+    "Label": "Keresés"
+  },
+  "AI": {
+    "Label": "MI"
+  },
+  "WindowsUpdate": {
+    "Label": "Windows Update"
+  },
+  "Taskbar": {
+    "Label": "Tálca"
+  },
+  "Browsers": {
+    "Label": "Böngészők"
+  },
+  "FileExplorer": {
+    "Label": "Fájlkezelő"
+  },
+  "KeyboardMouse": {
+    "Label": "Billentyűzet és egér"
+  },
+  "Appearance": {
+    "Label": "Megjelenés"
+  },
+  "Gaming": {
+    "Label": "Játék"
+  },
+  "WindowsFeatures": {
+    "Label": "Windows-funkciók"
+  },
+  "Multitasking": {
+    "Label": "Többfeladatos munkavégzés"
+  },
+  "Other": {
+    "Label": "Egyéb"
+  }
+}

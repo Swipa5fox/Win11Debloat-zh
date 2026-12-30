@@ -1,9 +1,9 @@
 {
-  "Version": "1.0",
+  "Version": "2.0",
   "Categories": [
     {
-      "CategoryId": "PrivacySuggestedContent",
-      "Name": "Privacy & Suggested Content",
+      "CategoryId": "PrivacyAds",
+      "Name": "Privacy & Ads",
       "Icon": "&#xE72E;"
     },
     {
@@ -12,9 +12,15 @@
       "Icon": "&#xe770;"
     },
     {
-      "CategoryId": "StartMenuSearch",
-      "Name": "Start Menu & Search",
+      "CategoryId": "StartMenu",
+      "Name": "Start Menu",
       "Icon": "&#xe8fc;"
+    },
+    {
+      "CategoryId": "Search",
+      "Name": "Search",
+      "Icon": "&#xe721;",
+      "PlaceBelow": "Start Menu"
     },
     {
       "CategoryId": "AI",
@@ -32,9 +38,9 @@
       "Icon": "&#xe75b;"
     },
     {
-      "CategoryId": "Appearance",
-      "Name": "Appearance",
-      "Icon": "&#xE771;"
+      "CategoryId": "Browsers",
+      "Name": "Browsers",
+      "Icon": "&#xE774;"
     },
     {
       "CategoryId": "FileExplorer",
@@ -42,19 +48,29 @@
       "Icon": "&#xec50;"
     },
     {
+      "CategoryId": "KeyboardMouse",
+      "Name": "Keyboard & Mouse",
+      "Icon": "&#xE765;"
+    },
+    {
+      "CategoryId": "Appearance",
+      "Name": "Appearance",
+      "Icon": "&#xE771;"
+    },
+    {
       "CategoryId": "Gaming",
       "Name": "Gaming",
       "Icon": "&#xE7FC;"
     },
     {
-      "CategoryId": "MultiTasking",
-      "Name": "Multi-tasking",
-      "Icon": "&#xE7C4;"
+      "CategoryId": "WindowsFeatures",
+      "Name": "Windows Features",
+      "Icon": "&#xefda;"
     },
     {
-      "CategoryId": "OptionalWindowsFeatures",
-      "Name": "Optional Windows Features",
-      "Icon": "&#xefda;"
+      "CategoryId": "Multitasking",
+      "Name": "Multitasking",
+      "Icon": "&#xE7C4;"
     },
     {
       "CategoryId": "Other",
@@ -63,6 +79,23 @@
     }
   ],
   "UiGroups": [
+    {
+      "GroupId": "NumLock",
+      "Category": "Keyboard & Mouse",
+      "Priority": 3,
+      "Values": [
+        {
+          "FeatureIds": [
+            "EnableNumLock"
+          ]
+        },
+        {
+          "FeatureIds": [
+            "DisableNumLock"
+          ]
+        }
+      ]
+    },
     {
       "GroupId": "DesktopSpotlight",
       "Category": "Appearance",
@@ -177,7 +210,7 @@
     },
     {
       "GroupId": "ClearStart",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "Values": [
         {
           "FeatureIds": [
@@ -221,7 +254,7 @@
     {
       "GroupId": "DriveLetterPosition",
       "Category": "File Explorer",
-      "Priority": 20,
+      "Priority": 11,
       "Values": [
         {
           "FeatureIds": [
@@ -247,7 +280,7 @@
     },
     {
       "GroupId": "ShowTabsInAltTab",
-      "Category": "Multi-tasking",
+      "Category": "Multitasking",
       "Priority": 10,
       "Values": [
         {
@@ -274,7 +307,7 @@
     },
     {
       "GroupId": "StartAllAppsView",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "Values": [
         {
           "FeatureIds": [
@@ -305,6 +338,7 @@
       "Category": null,
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Remove-UserSelectedApps",
       "MinVersion": null,
       "MaxVersion": null
     },
@@ -321,6 +355,11 @@
       "Category": null,
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "RemoveApps": [
+        "Microsoft.GamingApp",
+        "Microsoft.XboxGameOverlay",
+        "Microsoft.XboxGamingOverlay"
+      ],
       "MinVersion": null,
       "MaxVersion": null
     },
@@ -329,6 +368,28 @@
       "Category": null,
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "RemoveApps": [
+        "AD2F1837.HPAIExperienceCenter",
+        "AD2F1837.HPJumpStarts",
+        "AD2F1837.HPPCHardwareDiagnosticsWindows",
+        "AD2F1837.HPPowerManager",
+        "AD2F1837.HPPrivacySettings",
+        "AD2F1837.HPSupportAssistant",
+        "AD2F1837.HPSureShieldAI",
+        "AD2F1837.HPSystemInformation",
+        "AD2F1837.HPQuickDrop",
+        "AD2F1837.HPWorkWell",
+        "AD2F1837.myHP",
+        "AD2F1837.HPDesktopSupportUtilities",
+        "AD2F1837.HPQuickTouch",
+        "AD2F1837.HPEasyClean",
+        "AD2F1837.HPConnectedMusic",
+        "AD2F1837.HPFileViewer",
+        "AD2F1837.HPRegistration",
+        "AD2F1837.HPWelcome",
+        "AD2F1837.HPConnectedPhotopoweredbySnapfish",
+        "AD2F1837.HPPrinterControl"
+      ],
       "MinVersion": null,
       "MaxVersion": null
     },
@@ -342,17 +403,28 @@
     },
     {
       "FeatureId": "DisableTelemetry",
-      "Category": "Privacy & Suggested Content",
+      "Category": "Privacy & Ads",
       "Priority": 1,
       "RegistryKey": "Disable_Telemetry.reg",
       "RegistryUndoKey": "Enable_Telemetry.reg",
+      "ApplyFunction": "Disable-TelemetryScheduledTasks",
+      "UndoFunction": "Enable-TelemetryScheduledTasks",
+      "MinVersion": null,
+      "MaxVersion": null
+    },
+    {
+      "FeatureId": "DisableDefenderSampleSubmission",
+      "Category": "Privacy & Ads",
+      "Priority": 2,
+      "RegistryKey": "Disable_Defender_Sample_Submission.reg",
+      "RegistryUndoKey": "Enable_Defender_Sample_Submission.reg",
       "MinVersion": null,
       "MaxVersion": null
     },
     {
       "FeatureId": "DisableSuggestions",
-      "Category": "Privacy & Suggested Content",
-      "Priority": 2,
+      "Category": "Privacy & Ads",
+      "Priority": 5,
       "RegistryKey": "Disable_Windows_Suggestions.reg",
       "RegistryUndoKey": "Enable_Windows_Suggestions.reg",
       "MinVersion": null,
@@ -361,6 +433,7 @@
     {
       "FeatureId": "DisableNotifications",
       "Category": "System",
+      "Priority": 1,
       "RegistryKey": "Disable_Notifications.reg",
       "RegistryUndoKey": "Enable_Notifications.reg",
       "MinVersion": null,
@@ -368,8 +441,8 @@
     },
     {
       "FeatureId": "DisableLocationServices",
-      "Category": "Privacy & Suggested Content",
-      "Priority": 4,
+      "Category": "Privacy & Ads",
+      "Priority": 3,
       "RegistryKey": "Disable_Location_Services.reg",
       "RegistryUndoKey": "Enable_Location_Services.reg",
       "MinVersion": null,
@@ -377,8 +450,8 @@
     },
     {
       "FeatureId": "DisableFindMyDevice",
-      "Category": "Privacy & Suggested Content",
-      "Priority": 5,
+      "Category": "Privacy & Ads",
+      "Priority": 4,
       "RegistryKey": "Disable_Find_My_Device.reg",
       "RegistryUndoKey": "Enable_Find_My_Device.reg",
       "MinVersion": null,
@@ -386,7 +459,7 @@
     },
     {
       "FeatureId": "DisableLockscreenTips",
-      "Category": "Privacy & Suggested Content",
+      "Category": "Privacy & Ads",
       "Priority": 6,
       "RegistryKey": "Disable_Lockscreen_Tips.reg",
       "RegistryUndoKey": "Enable_Lockscreen_Tips.reg",
@@ -419,9 +492,19 @@
     },
     {
       "FeatureId": "DisableEdgeAds",
-      "Category": "Privacy & Suggested Content",
+      "Category": "Browsers",
+      "Priority": 1,
+      "PresetCategoryIds": ["PrivacyAds"],
       "RegistryKey": "Disable_Edge_Ads_And_Suggestions.reg",
       "RegistryUndoKey": "Enable_Edge_Ads_And_Suggestions.reg",
+      "MinVersion": null,
+      "MaxVersion": null
+    },
+    {
+      "FeatureId": "DisableBackgroundApps",
+      "Category": "System",
+      "RegistryKey": "Disable_Background_Apps.reg",
+      "RegistryUndoKey": "Enable_Background_Apps.reg",
       "MinVersion": null,
       "MaxVersion": null
     },
@@ -430,7 +513,21 @@
       "Category": "AI",
       "RegistryKey": "Disable_Copilot.reg",
       "RegistryUndoKey": "Enable_Copilot.reg",
+      "RemoveApps": [
+        "XP9CXNGPPJ97XX",
+        "Microsoft.Copilot",
+        "ARP\\Machine\\X86\\Microsoft Copilot"
+      ],
+      "RemoveAppsForAllUsers": true,
       "MinVersion": 22621,
+      "MaxVersion": null
+    },
+    {
+      "FeatureId": "DisableOfficeCopilot",
+      "Category": "AI",
+      "RegistryKey": "Disable_Office_Copilot.reg",
+      "RegistryUndoKey": "Enable_Office_Copilot.reg",
+      "MinVersion": null,
       "MaxVersion": null
     },
     {
@@ -467,17 +564,19 @@
     },
     {
       "FeatureId": "ClearStart",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Clear-StartMenu",
       "MinVersion": 22621,
       "MaxVersion": null
     },
     {
       "FeatureId": "ClearStartAllUsers",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Replace-StartMenuForAllUsers",
       "MinVersion": 22621,
       "MaxVersion": null
     },
@@ -486,6 +585,7 @@
       "Category": null,
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Set-StartMenuTemplate",
       "MinVersion": 22621,
       "MaxVersion": null
     },
@@ -494,12 +594,13 @@
       "Category": null,
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Set-StartMenuTemplateForAllUsers",
       "MinVersion": 22621,
       "MaxVersion": null
     },
     {
       "FeatureId": "DisableStartRecommended",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "RegistryKey": "Disable_Start_Recommended.reg",
       "RegistryUndoKey": "Enable_Start_Recommended.reg",
       "MinVersion": 22621,
@@ -507,7 +608,7 @@
     },
     {
       "FeatureId": "DisableStartAllApps",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "RegistryKey": "Disable_Start_All_Apps.reg",
       "RegistryUndoKey": "Enable_Start_All_Apps.reg",
       "MinVersion": 26200,
@@ -515,31 +616,55 @@
     },
     {
       "FeatureId": "DisableStartPhoneLink",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "RegistryKey": "Disable_Phone_Link_In_Start.reg",
       "RegistryUndoKey": "Enable_Phone_Link_In_Start.reg",
       "MinVersion": 22621,
       "MaxVersion": null
     },
     {
+      "FeatureId": "HideStartUserInformation",
+      "Category": "Start Menu",
+      "RegistryKey": "Hide_Start_User_Information.reg",
+      "RegistryUndoKey": "Show_Start_User_Information.reg",
+      "MinVersion": 26200,
+      "MaxVersion": null
+    },
+    {
       "FeatureId": "DisableBing",
-      "Category": "Start Menu & Search",
+      "Category": "Search",
+      "PresetCategoryIds": ["AI"],
       "RegistryKey": "Disable_Bing_Cortana_In_Search.reg",
       "RegistryUndoKey": "Enable_Bing_Cortana_In_Search.reg",
+      "RemoveApps": [
+        "Microsoft.BingSearch"
+      ],
+      "RemoveAppsForAllUsers": true,
       "MinVersion": null,
       "MaxVersion": null
     },
     {
+      "FeatureId": "DisableCloudSearch",
+      "Category": "Search",
+      "PresetCategoryIds": ["PrivacyAds"],
+      "RegistryKey": "Disable_Cloud_Search.reg",
+      "RegistryUndoKey": "Enable_Cloud_Search.reg",
+      "MinVersion": 16299,
+      "MaxVersion": null
+    },
+    {
       "FeatureId": "DisableStoreSearchSuggestions",
-      "Category": "Start Menu & Search",
-      "RegistryKey": null,
-      "RegistryUndoKey": null,
+      "Category": "Search",
+      "RegistryKey": "Disable_Store_Search_Suggestions.reg",
+      "RegistryUndoKey": "Enable_Store_Search_Suggestions.reg",
+      "ApplyFunction": "Disable-StoreSearchSuggestions",
+      "UndoFunction": "Enable-StoreSearchSuggestions",
       "MinVersion": 22621,
       "MaxVersion": null
     },
     {
       "FeatureId": "DisableStartWebView2",
-      "Category": "Start Menu & Search",
+      "Category": "Search",
       "RegistryKey": "Disable_Start_WebView2.reg",
       "RegistryUndoKey": "Enable_Start_WebView2.reg",
       "RequiresReboot": true,
@@ -548,7 +673,7 @@
     },
     {
       "FeatureId": "DisableSettings365Ads",
-      "Category": "Privacy & Suggested Content",
+      "Category": "Privacy & Ads",
       "RegistryKey": "Disable_Settings_365_Ads.reg",
       "RegistryUndoKey": "Enable_Settings_365_Ads.reg",
       "MinVersion": 22000,
@@ -564,7 +689,9 @@
     },
     {
       "FeatureId": "DisableEdgeAI",
-      "Category": "AI",
+      "Category": "Browsers",
+      "Priority": 2,
+      "PresetCategoryIds": ["AI"],
       "RegistryKey": "Disable_Edge_AI_Features.reg",
       "RegistryUndoKey": "Enable_Edge_AI_Features.reg",
       "MinVersion": 22621,
@@ -572,7 +699,9 @@
     },
     {
       "FeatureId": "DisableChromeAI",
-      "Category": "AI",
+      "Category": "Browsers",
+      "Priority": 4,
+      "PresetCategoryIds": ["AI"],
       "RegistryKey": "Disable_Chrome_AI_Features.reg",
       "RegistryUndoKey": "Enable_Chrome_AI_Features.reg",
       "MinVersion": 22621,
@@ -606,6 +735,7 @@
     {
       "FeatureId": "RevertContextMenu",
       "Category": "System",
+      "Priority": 2,
       "RegistryKey": "Disable_Show_More_Options_Context_Menu.reg",
       "RegistryUndoKey": "Enable_W11_Style_Context_Menu.reg",
       "MinVersion": 22000,
@@ -613,7 +743,8 @@
     },
     {
       "FeatureId": "DisableMouseAcceleration",
-      "Category": "System",
+      "Category": "Keyboard & Mouse",
+      "Priority": 1,
       "RegistryKey": "Disable_Enhance_Pointer_Precision.reg",
       "RegistryUndoKey": "Enable_Enhance_Pointer_Precision.reg",
       "RequiresReboot": true,
@@ -622,16 +753,65 @@
     },
     {
       "FeatureId": "DisableStickyKeys",
-      "Category": "System",
-      "RegistryKey": "Disable_Sticky_Keys_Shortcut.reg",
-      "RegistryUndoKey": "Enable_Sticky_Keys_Shortcut.reg",
+      "Category": "Keyboard & Mouse",
+      "Priority": 2,
+      "RegistryValues": [
+        {
+          "Path": "HKEY_CURRENT_USER\\Control Panel\\Accessibility\\StickyKeys",
+          "Name": "Flags"
+        }
+      ],
+      "RegistryKey": null,
+      "RegistryUndoKey": null,
+      "ApplyFunction": "Disable-StickyKeysShortcut",
+      "UndoFunction": "Enable-StickyKeysShortcut",
       "RequiresReboot": true,
       "MinVersion": 26100,
       "MaxVersion": null
     },
     {
+      "FeatureId": "EnableNumLock",
+      "Category": "System",
+      "RegistryValues": [
+        {
+          "Path": "HKEY_CURRENT_USER\\Control Panel\\Keyboard",
+          "Name": "InitialKeyboardIndicators"
+        },
+        {
+          "Path": "HKEY_USERS\\.DEFAULT\\Control Panel\\Keyboard",
+          "Name": "InitialKeyboardIndicators"
+        }
+      ],
+      "RegistryKey": null,
+      "RegistryUndoKey": null,
+      "ApplyFunction": "Enable-NumLockAtStartup",
+      "RequiresReboot": true,
+      "MinVersion": null,
+      "MaxVersion": null
+    },
+    {
+      "FeatureId": "DisableNumLock",
+      "Category": "System",
+      "RegistryValues": [
+        {
+          "Path": "HKEY_CURRENT_USER\\Control Panel\\Keyboard",
+          "Name": "InitialKeyboardIndicators"
+        },
+        {
+          "Path": "HKEY_USERS\\.DEFAULT\\Control Panel\\Keyboard",
+          "Name": "InitialKeyboardIndicators"
+        }
+      ],
+      "RegistryKey": null,
+      "RegistryUndoKey": null,
+      "ApplyFunction": "Disable-NumLockAtStartup",
+      "RequiresReboot": true,
+      "MinVersion": null,
+      "MaxVersion": null
+    },
+    {
       "FeatureId": "DisableWindowSnapping",
-      "Category": "Multi-tasking",
+      "Category": "Multitasking",
       "Priority": 1,
       "RegistryKey": "Disable_Window_Snapping.reg",
       "RegistryUndoKey": "Enable_Window_Snapping.reg",
@@ -641,7 +821,7 @@
     },
     {
       "FeatureId": "DisableSnapAssist",
-      "Category": "Multi-tasking",
+      "Category": "Multitasking",
       "Priority": 2,
       "RegistryKey": "Disable_Snap_Assist.reg",
       "RegistryUndoKey": "Enable_Snap_Assist.reg",
@@ -650,7 +830,7 @@
     },
     {
       "FeatureId": "DisableSnapLayouts",
-      "Category": "Multi-tasking",
+      "Category": "Multitasking",
       "Priority": 3,
       "RegistryKey": "Disable_Snap_Layouts.reg",
       "RegistryUndoKey": "Enable_Snap_Layouts.reg",
@@ -659,7 +839,7 @@
     },
     {
       "FeatureId": "HideTabsInAltTab",
-      "Category": "Multi-tasking",
+      "Category": "Multitasking",
       "RegistryKey": "Hide_Tabs_In_Alt_Tab.reg",
       "RegistryUndoKey": null,
       "MinVersion": 22000,
@@ -667,7 +847,7 @@
     },
     {
       "FeatureId": "Show3TabsInAltTab",
-      "Category": "Multi-tasking",
+      "Category": "Multitasking",
       "RegistryKey": "Show_3_Tabs_In_Alt_Tab.reg",
       "RegistryUndoKey": null,
       "MinVersion": 22000,
@@ -675,7 +855,7 @@
     },
     {
       "FeatureId": "Show5TabsInAltTab",
-      "Category": "Multi-tasking",
+      "Category": "Multitasking",
       "RegistryKey": "Show_5_Tabs_In_Alt_Tab.reg",
       "RegistryUndoKey": null,
       "MinVersion": 22000,
@@ -683,7 +863,7 @@
     },
     {
       "FeatureId": "Show20TabsInAltTab",
-      "Category": "Multi-tasking",
+      "Category": "Multitasking",
       "RegistryKey": "Show_20_Tabs_In_Alt_Tab.reg",
       "RegistryUndoKey": null,
       "MinVersion": 22000,
@@ -745,6 +925,13 @@
       "Priority": 4,
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Stop-WidgetProcesses",
+      "RemoveApps": [
+        "Microsoft.StartExperiencesApp",
+        "MicrosoftWindows.Client.WebExperience",
+        "Microsoft.WidgetsPlatformRuntime"
+      ],
+      "RemoveAppsForAllUsers": true,
       "DisableWhenApplied": true,
       "MinVersion": null,
       "MaxVersion": null
@@ -775,10 +962,27 @@
       "MaxVersion": null
     },
     {
+      "FeatureId": "DisableEdgeStartup",
+      "Category": "Browsers",
+      "Priority": 3,
+      "RegistryKey": "Disable_Edge_Startup.reg",
+      "RegistryUndoKey": "Allow_Edge_Startup.reg",
+      "MinVersion": null,
+      "MaxVersion": null
+    },
+    {
       "FeatureId": "DisableFastStartup",
       "Category": "System",
       "RegistryKey": "Disable_Fast_Startup.reg",
       "RegistryUndoKey": "Enable_Fast_Startup.reg",
+      "MinVersion": null,
+      "MaxVersion": null
+    },
+    {
+      "FeatureId": "DisableLockScreen",
+      "Category": "System",
+      "RegistryKey": "Disable_Lock_Screen.reg",
+      "RegistryUndoKey": "Enable_Lock_Screen.reg",
       "MinVersion": null,
       "MaxVersion": null
     },
@@ -941,7 +1145,7 @@
     {
       "FeatureId": "HideDupliDrive",
       "Category": "File Explorer",
-      "Priority": 4,
+      "Priority": 7,
       "RegistryKey": "Hide_duplicate_removable_drives_from_navigation_pane_of_File_Explorer.reg",
       "RegistryUndoKey": "Show_duplicate_removable_drives_in_navigation_pane_of_File_Explorer.reg",
       "MinVersion": null,
@@ -950,7 +1154,7 @@
     {
       "FeatureId": "HideHome",
       "Category": "File Explorer",
-      "Priority": 5,
+      "Priority": 4,
       "RegistryKey": "Hide_Home_from_Explorer.reg",
       "RegistryUndoKey": "Show_Home_in_Explorer.reg",
       "MinVersion": 22000,
@@ -959,7 +1163,7 @@
     {
       "FeatureId": "HideGallery",
       "Category": "File Explorer",
-      "Priority": 6,
+      "Priority": 5,
       "RegistryKey": "Hide_Gallery_from_Explorer.reg",
       "RegistryUndoKey": "Show_Gallery_in_Explorer.reg",
       "MinVersion": 22000,
@@ -1030,6 +1234,7 @@
       "Category": null,
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Remove-EdgeForcefully",
       "MinVersion": null,
       "MaxVersion": null
     },
@@ -1038,6 +1243,7 @@
       "Category": null,
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Remove-WindowsDefender",
       "RequiresReboot": true,
       "MinVersion": null,
       "MaxVersion": null
@@ -1045,7 +1251,7 @@
     {
       "FeatureId": "HideOnedrive",
       "Category": "File Explorer",
-      "Priority": 7,
+      "Priority": 6,
       "RegistryKey": "Hide_Onedrive_Folder.reg",
       "RegistryUndoKey": "Show_Onedrive_Folder.reg",
       "MinVersion": null,
@@ -1081,7 +1287,7 @@
     {
       "FeatureId": "HideIncludeInLibrary",
       "Category": "File Explorer",
-      "Priority": 11,
+      "Priority": 12,
       "RegistryKey": "Disable_Include_in_library_from_context_menu.reg",
       "RegistryUndoKey": "Enable_Include_in_library_in_context_menu.reg",
       "MinVersion": null,
@@ -1090,7 +1296,7 @@
     {
       "FeatureId": "HideGiveAccessTo",
       "Category": "File Explorer",
-      "Priority": 12,
+      "Priority": 13,
       "RegistryKey": "Disable_Give_access_to_context_menu.reg",
       "RegistryUndoKey": "Enable_Give_access_to_context_menu.reg",
       "MinVersion": null,
@@ -1099,15 +1305,25 @@
     {
       "FeatureId": "HideShare",
       "Category": "File Explorer",
-      "Priority": 13,
+      "Priority": 14,
       "RegistryKey": "Disable_Share_from_context_menu.reg",
       "RegistryUndoKey": "Enable_Share_in_context_menu.reg",
       "MinVersion": null,
       "MaxVersion": 21999
     },
     {
+      "FeatureId": "DisableExplorerPreloading",
+      "Category": "File Explorer",
+      "Priority": 15,
+      "RegistryKey": "Disable_Explorer_Preloading.reg",
+      "RegistryUndoKey": "Enable_Explorer_Preloading.reg",
+      "MinVersion": 26100,
+      "MaxVersion": null
+    },
+    {
       "FeatureId": "DisableBraveBloat",
-      "Category": "Other",
+      "Category": "Browsers",
+      "Priority": 5,
       "RegistryKey": "Disable_Brave_Bloat.reg",
       "RegistryUndoKey": "Enable_Brave_Bloat.reg",
       "MinVersion": null,
@@ -1115,18 +1331,22 @@
     },
     {
       "FeatureId": "EnableWindowsSandbox",
-      "Category": "Optional Windows Features",
+      "Category": "Windows Features",
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Enable-WindowsSandbox",
+      "UndoFunction": "Disable-WindowsSandbox",
       "RequiresReboot": true,
       "MinVersion": 22483,
       "MaxVersion": null
     },
     {
       "FeatureId": "EnableWindowsSubsystemForLinux",
-      "Category": "Optional Windows Features",
+      "Category": "Windows Features",
       "RegistryKey": null,
       "RegistryUndoKey": null,
+      "ApplyFunction": "Enable-WindowsSubsystemForLinux",
+      "UndoFunction": "Disable-WindowsSubsystemForLinux",
       "RequiresReboot": true,
       "MinVersion": 22000,
       "MaxVersion": null
@@ -1165,7 +1385,7 @@
     },
     {
       "FeatureId": "StartAllAppsCategory",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "RegistryKey": "Start_AllApps_Category.reg",
       "RegistryUndoKey": null,
       "MinVersion": 26200,
@@ -1173,7 +1393,7 @@
     },
     {
       "FeatureId": "StartAllAppsGrid",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "RegistryKey": "Start_AllApps_Grid.reg",
       "RegistryUndoKey": "Start_AllApps_Category.reg",
       "MinVersion": 26200,
@@ -1181,7 +1401,7 @@
     },
     {
       "FeatureId": "StartAllAppsList",
-      "Category": "Start Menu & Search",
+      "Category": "Start Menu",
       "RegistryKey": "Start_AllApps_List.reg",
       "RegistryUndoKey": "Start_AllApps_Category.reg",
       "MinVersion": 26200,

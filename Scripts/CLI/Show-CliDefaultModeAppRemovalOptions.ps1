@@ -2,15 +2,21 @@
 function Show-CliDefaultModeAppRemovalOptions {
     Write-CliHeader 'Default Mode'
 
-    Write-Host "Please note: The default selection of apps includes Microsoft Teams, Spotify, Microsoft Sticky Notes and more. Select option 2 to verify and change what apps are removed by the script" -ForegroundColor DarkGray
+    Write-Host "Please note: The default selection of apps includes Microsoft Teams, Spotify, Microsoft Sticky Notes and more. Select option 2 to review and change this list." -ForegroundColor DarkGray
     Write-Host ""
 
     Do {
         Write-Host "Options:" -ForegroundColor Yellow
-        Write-Host " (n) Don't remove any apps" -ForegroundColor Yellow
-        Write-Host " (1) Only remove the default selection of apps" -ForegroundColor Yellow
+        Write-Host " (n) Remove no additional apps" -ForegroundColor Yellow
+        Write-Host " (1) Remove the default selection of apps" -ForegroundColor Yellow
         Write-Host " (2) Manually select which apps to remove" -ForegroundColor Yellow
-        $RemoveAppsInput = Read-Host "Do you want to remove any apps? Apps will be removed for all users (n/1/2)"
+        $RemoveAppsInput = Read-Host "Select additional apps to remove for $(Get-FriendlyTargetUserName) (n/1/2)"
+
+        # See Show-CliMenuOptions
+        if ($null -eq $RemoveAppsInput) {
+            Write-Host "Unable to read any input, no changes were made" -ForegroundColor Red
+            Wait-ForKeyPress -ExitCode 1
+        }
 
         # Show app selection form if user entered option 3
         if ($RemoveAppsInput -eq '2') {
